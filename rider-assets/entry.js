@@ -23,9 +23,10 @@ if(typeof document!=='undefined'){
     get('riderDirectory').replaceChildren(...Array.from(groups,([letter,entries])=>{
       const section=element('section','letter-section');section.id='letter-'+(letter==='#'?'other':letter);
       section.append(element('h3','letter-heading',letter==='#'?'Other':letter));const list=element('ul','directory-list');
-      for(const rider of entries){const row=element('li','');const link=element('a','rider-link');link.href=(publicMode?'/track-rider.html?profile=':trackBase+'/rider?alias=')+encodeURIComponent(rider.id);link.dataset.riderId=rider.id;
-        const text=element('span','');text.append(element('strong','',rider.name),element('small','',rider.tag?'Tag '+rider.tag:'No tag assigned'));
-        if(publicMode){text.append(element('small','',rider.is_demo?'Historical test alias':rider.category==='CRUISER'?'Cruiser profile':'Class profile'));if(rider.run_count!==null&&rider.run_count!==undefined)text.append(element('small','',rider.run_count+' stored runs'));if(rider.last_seen)text.append(element('small','', 'Last recorded: '+new Date(rider.last_seen).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles'})));}
+      for(const rider of entries){const row=element('li','');const link=element('a','rider-link');const chipOnly=publicMode&&rider.chip_only===true;
+        link.href=chipOnly?'/tracks/moses-lake-bmx/rider?chip='+encodeURIComponent(rider.tag):(publicMode?'/track-rider.html?profile=':trackBase+'/rider?alias=')+encodeURIComponent(rider.id);link.dataset.riderId=rider.id;
+        const text=element('span','');text.append(element('strong','',rider.name),element('small','',chipOnly?'Unregistered chip':rider.tag?'Tag '+rider.tag:'No tag assigned'));
+        if(publicMode&&!chipOnly){text.append(element('small','',rider.is_demo?'Historical test alias':rider.category==='CRUISER'?'Cruiser profile':'Class profile'));if(rider.run_count!==null&&rider.run_count!==undefined)text.append(element('small','',rider.run_count+' stored runs'));if(rider.last_seen)text.append(element('small','', 'Last recorded: '+new Date(rider.last_seen).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles'})));}
         const arrow=element('span','rider-arrow','→');arrow.setAttribute('aria-hidden','true');link.append(text,arrow);row.append(link);list.append(row);}
       section.append(list);return section;
     }));
