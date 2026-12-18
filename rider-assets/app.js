@@ -12,7 +12,21 @@ function freshness(text){let p=document.getElementById('syncFreshness');if(!p){p
 
 const classes = {FULL_LAP:'Full lap', HALF_TRACK:'Half-track', RHYTHM:'Rhythm', OTHER:'Other'};
 const starts = {GATE:'Gate start', ROLLING:'Rolling start', UNKNOWN:'Unknown start', SECTION_ONLY:'Unknown start'};
-const metrics=[['START_30FT','Start Hill Elapsed'],['STRAIGHT1_ELAPSED','1st Straight Elapsed'],['FULL_LAP_ELAPSED','Finish'],['RHYTHM_SECTION_SPLIT','Rhythm Section Elapsed']];
+const metrics=[
+  ['START_30FT','Start Hill'],
+  ['HALF_TRACK_ELAPSED','Second Straight (Half Lap)'],
+  ['RHYTHM_SECTION_SPLIT','Rhythm Section'],
+  ['SECOND_HALF','Second Half'],
+  ['FULL_LAP_ELAPSED','Finish (Full Lap)']
+];
+function secondHalf(run){
+  if(run.classification!=='FULL_LAP')return null;
+  const time=id=>run.splits.find(s=>s.id===id)?.milliseconds;
+  const half=time('HALF_TRACK_ELAPSED'), finish=time('FULL_LAP_ELAPSED');
+  if(!Number.isSafeInteger(half)||half<=0||!Number.isSafeInteger(finish)||finish<=half)return null;
+  const milliseconds=finish-half;
+  return {id:'SECOND_HALF',kind:'section',milliseconds,seconds:(milliseconds/1000).toFixed(3)};
+}
 const metricLabels=Object.fromEntries(metrics);
 function displayLabel(split){return metricLabels[split.id]||split.label;}
 function pacificTime(value){
@@ -29,7 +43,8 @@ function metricGroups(runs,metric){
   const groups=new Map();
   for(const run of runs){
     if(metric==='FULL_LAP_ELAPSED'&&run.classification!=='FULL_LAP')continue;
-    const split=run.splits.find(s=>s.id===metric);
+    if(metric==='HALF_TRACK_ELAPSED'&&run.start_mode!=='GATE')continue;
+    const split=metric==='SECOND_HALF'?secondHalf(run):run.splits.find(s=>s.id===metric);
     if(!split||split.milliseconds===null)continue;
     const key=JSON.stringify([run.alias_id,run.day,run.start_mode,run.anchor,run.comparison_scope]);
     if(!groups.has(key))groups.set(key,{run,entries:[]});
@@ -55,7 +70,12 @@ function options(select, values, selected) {
 }
 function splitGroup(run, kind, title) {
   const group = node('div','split-group '+kind);group.append(node('h4','',title));
-  for (const split of run.splits.filter(s=>s.kind === kind)) {
+  const splits=run.splits.filter(s=>s.kind === kind);
+  if(kind==='section'){
+    const lastHalf=secondHalf(run);
+    if(lastHalf)splits.push(lastHalf);
+  }
+  for (const split of splits) {
     const row = node('div','split-row'); row.dataset.splitId=split.id; const label = node('span','split-label',displayLabel(split));
     row.append(label,node('span','split-value',split.seconds + (split.milliseconds === null ? '' : ' s')));group.append(row);
   }
@@ -79,7 +99,7 @@ function card(run) {
   content.append(meta); article.append(content);
   const details = node('details','splits'); const summary = node('summary','','View splits');
   const body = node('div','split-body');
-  body.append(node('p','split-intro','Stored timings in seconds to three decimals. — means unavailable. Values overlap; do not add them.'),
+  body.append(node('p','split-intro','Times in seconds. Second Half is Finish minus the time at Loop 3. — means unavailable. Values overlap; do not add them.'),
     splitGroup(run,'elapsed','Elapsed times · cumulative from run anchor'), splitGroup(run,'section','Section times · individual sections'));
   const technical = node('details','technical');
   technical.append(node('summary','','Technical details'),
@@ -98,7 +118,7 @@ function render() {
   $('runs').replaceChildren(...runs.map(card));
   $('timingBoxes').replaceChildren(...metrics.map(([metric,title])=>{
     const box=node('section','timing-box');box.dataset.metric=metric;box.append(node('h3','',title));
-    const headings=node('div','metric-columns');headings.append(node('span','','Time recorded'),node('span','','Elapsed'));box.append(headings);
+    const headings=node('div','metric-columns');headings.append(node('span','','Time recorded'),node('span','','Time'));box.append(headings);
     const groups=metricGroups(runs,metric);
     if(!groups.length)box.append(node('p','metric-empty','No times recorded.'));
     for(const group of groups){
