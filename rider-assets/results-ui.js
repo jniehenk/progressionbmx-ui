@@ -87,9 +87,17 @@
     $('metrics').innerHTML = M.MODES[state.mode].map(metric => button(metricLabel(metric), 'metric', metric, state.metric === metric)).join('');
     $('chart-title').textContent = `${metricLabel(state.metric)} · ${season ? 'Season progress' : dateLabel(state.day)}`;
     $('chart-context').textContent = season ? `${s.progress.length} sessions` : `${s.dayEntries.length > 12 ? `Latest 12 of ${s.dayEntries.length}` : s.dayEntries.length} runs · riding order`;
-    const improvement = season && payload.complete ? M.seasonImprovement(s.progress) : null;
+    const recent = state.comparison === 'recent';
+    const target = recent ? s.reference : s.priorRecord;
+    let improvement = null;
+    if (payload.complete) {
+      if (season) improvement = M.seasonImprovement(s.progress);
+      else if (s.dayBest && target.value > 0) improvement = (target.value - s.dayBest.value) / target.value * 100;
+    }
+    $('improvement-label').textContent = season ? 'Season improvement' :
+      recent ? `Best vs ${target.label}` : 'Best vs prior season best';
     const roundedImprovement = improvement == null ? null : Math.sign(improvement) * Math.round(Math.abs(improvement) * 10) / 10;
-    $('season-improvement').hidden = !season;
+    $('season-improvement').hidden = false;
     $('season-improvement').className = `pb-improvement pb-${roundedImprovement == null || roundedImprovement === 0 ? 'neutral' : roundedImprovement > 0 ? 'faster' : 'slower'}`;
     $('improvement-value').textContent = roundedImprovement == null ? '—' : `${roundedImprovement > 0 ? '+' : roundedImprovement < 0 ? '−' : ''}${Math.abs(roundedImprovement).toFixed(1)}%`;
     $('workspace').hidden = false;

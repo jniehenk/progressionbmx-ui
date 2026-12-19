@@ -128,15 +128,22 @@ test('privacy denial on a later page clears the initial daily display',async()=>
   try{assert.equal(a.d.getElementById('workspace').hidden,false);release();await a.flush();assert.equal(a.d.getElementById('workspace').hidden,true);assert.equal(a.d.getElementById('runs').textContent,'');assert.match(a.d.getElementById('status').textContent,/not available/);}finally{release();a.dom.window.close();}
 });
 
-test('season percentage uses method 1, updates by mode and metric, and is absent in day view',async()=>{
+test('season percentage uses method 1, updates by mode and metric, and switches back to daily comparisons',async()=>{
   const a=await boot();try{
-    assert.equal(a.d.getElementById('season-improvement').hidden,true);
+    assert.equal(a.d.getElementById('season-improvement').hidden,false);
+    const badge=()=>a.d.getElementById('season-improvement').textContent;
+    assert.equal(badge(),'+6.7%Best vs 3-session avg');
+    a.click('[data-comparison="season"]');assert.equal(badge(),'+3.4%Best vs prior season best');
+    a.click('[data-comparison="daily"]');assert.equal(badge(),'+3.4%Best vs prior season best');
+    const dates=a.d.getElementById('all-sessions');
+    dates.value='2026-10-07';dates.dispatchEvent(new a.dom.window.Event('change',{bubbles:true}));
+    assert.equal(a.d.getElementById('improvement-value').textContent,'—');
     a.click('[data-view="season"]');assert.equal(a.d.getElementById('season-improvement').hidden,false);
     assert.equal(a.d.getElementById('improvement-value').textContent,'+6.6%');assert.ok(a.d.getElementById('season-improvement').classList.contains('pb-faster'));
     assert.equal(a.d.getElementById('season-improvement').textContent,'+6.6%Season improvement');
     a.click('[data-metric="STRAIGHT1_ELAPSED"]');assert.equal(a.d.getElementById('improvement-value').textContent,'0.0%');assert.ok(a.d.getElementById('season-improvement').classList.contains('pb-neutral'));
     a.click('[data-mode="practice"]');assert.equal(a.d.getElementById('improvement-value').textContent,'—');
-    a.click('[data-day="2026-10-21"]');assert.equal(a.d.getElementById('season-improvement').hidden,true);
+    a.click('[data-day="2026-10-21"]');assert.equal(a.d.getElementById('season-improvement').hidden,false);
   }finally{a.dom.window.close();}
 });
 test('slower season shows a negative percentage and privacy denial removes it',async()=>{
