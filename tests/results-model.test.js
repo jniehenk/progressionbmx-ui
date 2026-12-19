@@ -43,9 +43,19 @@ test('season entering selected day, daily best and live arrivals have independen
   const newRuns=dataset([...runs,run('2026-10-02',28000)]);s=M.summarize(newRuns,select(newRuns,{day:'2026-10-02',comparison:'daily'}));assert.equal(s.reference.value,28000);
   assert.equal(M.difference(30000,30000),0);assert.equal(M.difference(31000,30000),1000);
 });
-test('ineligible history, split exclusions and anomalies never affect analytics or chart range', () => {
-  const raw=[run('2026-10-01',30000),run('2026-10-01',1000,{validity:'INVALID'}),run('2026-10-01',2000,{ranking_eligible:false}),run('2026-10-01',3000,{date_uncertain:true}),run('2026-10-01',4000,{validity:'UNASSESSED'}),run('2026-10-01',5000,{anomaly:true})];
-  const runs=dataset(raw),s=M.summarize(runs,select(runs));assert.deepEqual(s.rows.map(e=>e.value),[30000]);assert.equal(s.recorded.length,3);assert.equal(s.progress[0].value,30000);
+test('published personal timings retain assessment flags and populate every personal view', () => {
+  const raw=[run('2026-10-01',31000),run('2026-10-02',30000),run('2026-10-03',29000)].map(r=>({...r,validity:'UNASSESSED',ranking_eligible:false,date_uncertain:true}));
+  raw[0].splits[0].ranking_eligible=false;
+  const before=JSON.stringify(raw),runs=dataset(raw),s=M.summarize(runs,select(runs,{day:'2026-10-03'}));
+  assert.equal(s.rows.length,1);assert.equal(s.dayBest.value,29000);assert.equal(s.seasonBest.value,29000);
+  assert.equal(s.reference.value,30500);assert.equal(s.priorRecord.value,30000);assert.equal(s.progress.length,3);
+  assert.equal(M.summarize(runs,select(runs,{view:'season'})).rows.length,3);
+  assert.equal(JSON.stringify(raw),before);assert.ok(runs.every(r=>r.ranking_eligible===false && r.date_uncertain===true && r.validity==='UNASSESSED'));
+});
+test('explicit invalid, incomplete and anomalous times never affect personal bests or chart range', () => {
+  const raw=[run('2026-10-01',30000),...['INVALID','REJECTED','DISQUALIFIED','EXCLUDED','ANOMALOUS'].map(validity=>run('2026-10-01',1000,{validity})),
+    run('2026-10-01',2000,{anomaly:true}),run('2026-10-01',3000,{quality:{excluded:true}}),run('2026-10-01',4000,{processing_status:'PENDING'})];
+  const runs=dataset(raw),s=M.summarize(runs,select(runs));assert.deepEqual(s.rows.map(e=>e.value),[30000]);assert.equal(s.progress[0].value,30000);
   const excluded=run('2026-10-01',1000);excluded.splits[0].excluded=true;assert.equal(M.duration(excluded,'FULL_LAP_ELAPSED'),null);
   assert.equal(M.chartScale(s.dayEntries.map(e=>e.value),'FULL_LAP_ELAPSED').low>29000,true);
 });
@@ -92,4 +102,19 @@ test('history retries once when newly arrived results change page totals', async
   const raw=Array.from({length:101},()=>run('2026-10-01',30000));let changed=false;
   const loaded=await M.loadHistory(async offset=>{if(offset===100 && !changed){changed=true;raw.unshift(run('2026-10-02',28000));}return page(raw,offset);});
   assert.equal(loaded.total,102);assert.equal(loaded.complete,true);
+});
+
+test('history loads three pages concurrently, preserves order and reports complete progress', async () => {
+  const raw=Array.from({length:904},()=>run('2026-10-01',30000));let active=0,peak=0;const progress=[];
+  const loaded=await M.loadHistory(async offset=>{
+    active++;peak=Math.max(peak,active);
+    await new Promise(resolve=>setTimeout(resolve,offset===100?20:1));active--;return page(raw,offset);
+  },{onProgress:(count,total)=>progress.push([count,total])});
+  assert.equal(peak,3);assert.deepEqual(loaded.runs.map(r=>r.id),raw.map(r=>r.id));
+  assert.deepEqual(progress[0],[100,904]);assert.deepEqual(progress.at(-1),[904,904]);
+});
+test('aborted history never publishes partial results or starts further pages', async () => {
+  const raw=Array.from({length:904},()=>run('2026-10-01',30000)),controller=new AbortController();let calls=0;
+  await assert.rejects(()=>M.loadHistory(async offset=>{calls++;controller.abort();return page(raw,offset);},{signal:controller.signal}),/ABORTED/);
+  assert.equal(calls,1);
 });

@@ -2,7 +2,7 @@ name: Rider results checks
 on:
   pull_request:
   push:
-    branches: [codex/rider-results-redesign]
+    branches: [main, codex/rider-results-redesign]
 permissions:
   contents: read
 jobs:

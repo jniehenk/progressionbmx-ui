@@ -1,28 +1,23 @@
-# Rider results verification — December 19, 2026
+# Rider results correction — December 19, 2026
 
-The approved design is implemented as static HTML/CSS/JavaScript plus a compatible health metadata addition to the existing Python gateway. Runtime bundles contain no example rider, timing arrays or fixture fallback.
+## Corrected production defect
 
-## Completed local checks
+The initial redesign incorrectly treated competitive ranking assessment flags as a requirement for personal results. Every published Axel Fields result carried those historical flags, so the new charts and primary lists were empty. The correction removes that filter and the developer-facing “Unassessed recorded times” section. Source flags, timings, privacy checks and backend ranking behavior remain unchanged.
 
-- 13 model tests passed: full pagination beyond 100, retries/fail-closed history, daily latest12/all/ties, earlier-season best, equally weighted session means, all comparison references, explicit start evidence, scope separation, midnight/DST, anomalies/unassessed/date uncertainty, integer durations, corrections, chart scaling.
-- 10 DOM interaction tests passed against the actual page and scripts in jsdom: daily bars/rows, expanded splits, list reset and preservation, season comparison removal, mode defaults, Start Hill grid/label positioning, unassessed-history separation, refresh, privacy rejection, rapid navigation, chip identity and HTML escaping.
-- 7 Python gateway regression tests passed: health config, unchanged response bodies, route/query bounds, chip rejection, registration cookie/CSRF handling and fail-closed upstream settings.
-- JavaScript syntax checks and Python compilation passed. Diff whitespace check passed with the repository's existing CRLF convention.
+History loading now uses three bounded workers and requests health alongside the first page. Fully fetched recent riding days appear before older history finishes. The first page's oldest day is withheld because it may continue onto another page. Season records and historical comparisons remain pending until all pages pass the count, identity, duplicate and head-consistency checks. Later-page authorization failures clear even an already displayed recent day.
 
-DOM tests are behavioral checks, not visual screenshots or proof of phone layout. Fixture tests do not verify real eligibility. GitHub Actions passed the same checks on the initial review commit. Vercel successfully built a protected preview. Opening it redirects to Vercel sign-in, so desktop/phone visual inspection is pending authentication; deployment protection was not bypassed. Production remains unchanged.
+## Actual verification results
 
-## Live observations and remaining upstream constraints
+- 16 model tests passed, including the published assessment-flag shape, hard exclusions, scope boundaries, comparisons, complete pagination, bounded concurrency, cancellation, track-local dates and chart scaling.
+- 12 DOM tests passed against the actual HTML/scripts, including populated historical daily/season charts, latest 12/show-all, splits, no-gate mode, 0.1-second Start Hill grids, label position, early day display, complete-season gating and privacy revocation.
+- 7 Python gateway regression tests passed, including unchanged result responses, chip authorization, registration cookies/CSRF, settings and route bounds.
+- Real public-response replay passed through the actual page loader and DOM: all 904 unique runs, ten pages plus head recheck, six October 30 full-lap bars, latest 29.158 s, day best 28.925 s, 70 season dates, fastest 12 of 354 gate full laps and season best 27.527 s. Start Hill showed 13 bars and 12 initial rows, expanding to all 13. No-gate Rhythm showed 12 times across four dates.
+- A read-only fetch of the complete production history took 30.75 seconds with three workers; the first page arrived in 5.95 seconds. These are one observed API timing, not a performance guarantee. The UI now makes complete recent days available after the initial page instead of waiting for the entire season.
 
-A complete read-only fetch of the hosted API verified all 904 unique public Axel Fields runs over ten pages, with a stable first-page recheck. The published range is April 1–October 30, 2026 in track-local time. There are 844 gate-anchored records over 70 dates, 40 first-loop/no-gate-anchored records over four dates, and 20 records without sufficient start evidence (kept out of both confirmed modes; their stored data remains unchanged). All 904 are unassessed, ranking-ineligible and date-uncertain. Checked real split durations map exactly: Start Hill 1.590 s, First Straight 6.063 s, Half Lap 13.646 s, Rhythm 5.884 s, Full Lap 29.158 s; existing Second Half formula gives 15.512 s.
+The production-response copy is local and ignored; it is not committed or deployed. Runtime assets contain no demo dataset. DOM tests are not phone screenshots. Production deployment and interactive browser checks are verified separately following this commit.
 
-The entire published history is UNASSESSED, ranking-ineligible and date-uncertain. It remains accessible under Unassessed recorded times. No production flag, timestamp or stored duration was changed. Verified season charts/records/comparisons require upstream eligible history. The local authoritative database and inference implementation are not present in this website repository, so direct database parity and a live eligible new-arrival check remain open.
+## Remaining upstream constraints
 
-New read-only configuration exposes track timezone and calendar-year season default. Confirm the season-start month before rollout. The older chip API shape is retained, but a real chip capability/history link was not used in testing. Pagination has no snapshot token and is bounded at 10,100 rows; larger histories need an upstream aggregation/cursor endpoint, with the same authorization boundaries.
+The gateway bounds history at 10,100 rows and the source API has no snapshot token. The head recheck catches new arrivals and head changes but cannot prove an atomic snapshot during simultaneous older corrections. Twenty records lack a confirmed gate/first-loop anchor and remain outside the two timing modes. The website has no access to the local database/inference implementation; this correction changes only presentation and read scheduling. There is no need to alter historical ranking flags to display personal results.
 
-## Real-response integration check
-
-The complete API response was replayed through the actual page loader and DOM with the new public track settings: all ten pages plus the consistency recheck were consumed. The October 30 view matched all six authoritative gate full-lap records, and the latest row displayed the exact Full Lap, First Straight, Half Lap and Second Half values above. No unassessed data entered ranked rows/charts. The saved response was local/ignored for this read-only check and was not added to Git or the deployed bundle. This is real-response integration in jsdom, not a hosted-browser visual test or direct database verification.
-
-Review: https://github.com/jniehenk/progressionbmx-ui/pull/2
-
-Protected preview: https://progressionbmx-ui-git-codex-ride-3defdc-jeff-niehenkes-projects.vercel.app/track-rider.html?profile=axel-fields
+Production page: https://www.progressionbmx.com/track-rider.html?profile=axel-fields

@@ -28,10 +28,6 @@
       run.excluded !== true && run.anomaly !== true && run.is_anomaly !== true &&
       run.quality?.excluded !== true && run.quality?.anomaly !== true;
   }
-  function recordEligible(run) {
-    return visible(run) && run.ranking_eligible === true && run.validity !== 'UNASSESSED' &&
-      run.date_uncertain !== true && typeof run.comparison_scope === 'string' && !!run.comparison_scope;
-  }
   function duration(run, metric) {
     if (!visible(run) || !modeOf(run)) return null;
     if (metric === 'START_30FT' && modeOf(run) !== 'gate') return null;
@@ -41,7 +37,7 @@
       return finish !== null && half !== null && finish > half ? finish - half : null;
     }
     const split = (run.splits || []).find(s => s.id === metric);
-    if (!split || split.excluded === true || split.anomaly === true || split.ranking_eligible === false ||
+    if (!split || split.excluded === true || split.anomaly === true ||
         split.quality?.excluded === true || split.quality?.anomaly === true || excludedStates.has(split.validity)) return null;
     return Number.isSafeInteger(split.milliseconds) && split.milliseconds > 0 ? split.milliseconds : null;
   }
@@ -89,13 +85,15 @@
       const source = (run.splits || []).find(s => s.id === metric);
       if (value === null && !(source?.milliseconds > 0)) continue;
       const key = run.day, index = (numbering.get(key) || 0) + 1; numbering.set(key, index);
-      if (value !== null) result.push({ run, value, day: run.day, index: run.lap_number || index, eligible: recordEligible(run) });
+      // Published personal timings do not require competitive leaderboard approval.
+      // Keep source ranking/date assessment flags intact; explicit exclusions still apply.
+      if (value !== null) result.push({ run, value, day: run.day, index: run.lap_number || index });
     }
     return result;
   }
   function fastest(list) { return list.slice().sort((a, b) => a.value - b.value || -chronological(a.run, b.run)); }
   function baseline(list, day, choice = 'recent') {
-    const valid = list.filter(e => e.eligible);
+    const valid = list;
     if (choice === 'daily') {
       const same = valid.filter(e => e.day === day);
       return { value: same.length ? Math.min(...same.map(e => e.value)) : null, count: same.length ? 1 : 0, label: 'Daily best' };
@@ -113,23 +111,19 @@
     return rounded === 0 ? 0 : rounded;
   }
   function summarize(runs, selection) {
-    const recorded = entries(scoped(runs, selection), selection.metric);
-    const list = recorded.filter(e => e.eligible);
-    const dates = [...new Set(recorded.map(e => e.day))].sort().reverse();
+    const list = entries(scoped(runs, selection), selection.metric);
+    const dates = [...new Set(list.map(e => e.day))].sort().reverse();
     const day = selection.day || dates[0] || null;
     const dayEntries = list.filter(e => e.day === day);
-    const eligible = list.filter(e => e.eligible), eligibleDay = dayEntries.filter(e => e.eligible);
-    const previousDay = [...new Set(eligible.filter(e => e.day < day).map(e => e.day))].sort().pop();
-    const dayBest = fastest(eligibleDay)[0] || null;
-    const previousBest = fastest(eligible.filter(e => e.day === previousDay))[0] || null;
-    const seasonBest = fastest(eligible)[0] || null;
+    const previousDay = [...new Set(list.filter(e => e.day < day).map(e => e.day))].sort().pop();
+    const dayBest = fastest(dayEntries)[0] || null;
+    const previousBest = fastest(list.filter(e => e.day === previousDay))[0] || null;
+    const seasonBest = fastest(list)[0] || null;
     const latest = dayEntries.slice().sort((a, b) => -chronological(a.run, b.run));
     const rows = selection.view === 'season' ? fastest(list).slice(0, 12) : selection.showAll ? latest : latest.slice(0, 12);
-    const progress = [...new Set(eligible.map(e => e.day))].sort().map(date => fastest(eligible.filter(e => e.day === date))[0]);
-    return { list, recorded: recorded.filter(e => !e.eligible), dates, day, dayEntries, rows, dayBest, previousBest, seasonBest, progress,
-      fastestRecorded: fastest(selection.view === 'season' ? list : dayEntries)[0] || null,
-      reference: baseline(list, day, selection.comparison), priorRecord: baseline(list, day, 'season'),
-      unassessed: recorded.some(e => !e.eligible), hasEligible: eligible.length > 0 };
+    const progress = [...new Set(list.map(e => e.day))].sort().map(date => fastest(list.filter(e => e.day === date))[0]);
+    return { list, dates, day, dayEntries, rows, dayBest, previousBest, seasonBest, progress,
+      reference: baseline(list, day, selection.comparison), priorRecord: baseline(list, day, 'season') };
   }
   function chartScale(values, metric) {
     if (!values.length) return null;
@@ -143,7 +137,7 @@
   function signature(page) {
     return JSON.stringify([page.total, page.profile, page.runs]);
   }
-  async function loadHistory(fetchPage, { signal, previous = null, full = true, maxPages = 101 } = {}) {
+  async function loadHistory(fetchPage, { signal, previous = null, full = true, maxPages = 101, onProgress = () => {}, onFirstPage = () => {} } = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const first = await fetchPage(0, signal);
       validatePage(first, 0);
@@ -151,13 +145,23 @@
       if (!full && previous?.fingerprint === fingerprint) return previous;
       const pages = Math.max(1, Math.ceil(first.total / 100));
       if (pages > maxPages) throw new Error('HISTORY_LIMIT');
-      let runs = first.runs.slice(), consistent = true;
-      for (let offset = 100; offset < first.total; offset += 100) {
-        if (signal?.aborted) throw new Error('ABORTED');
-        const next = await fetchPage(offset, signal); validatePage(next, offset);
-        if (next.total !== first.total || next.profile?.id !== first.profile?.id) { consistent = false; break; }
-        runs.push(...next.runs);
-      }
+      await onFirstPage(first);
+      const loaded = [first];
+      let cursor = 1, received = first.runs.length, failed = false;
+      onProgress(received, first.total);
+      // Three bounded workers avoid serial network latency without flooding the track API.
+      await Promise.all(Array.from({ length: Math.min(3, pages - 1) }, async () => {
+        while (!failed && cursor < pages) {
+          const index = cursor++, offset = index * 100;
+          try {
+            if (signal?.aborted) throw new Error('ABORTED');
+            const next = await fetchPage(offset, signal); validatePage(next, offset);
+            loaded[index] = next; received += next.runs.length; onProgress(received, first.total);
+          } catch (error) { failed = true; throw error; }
+        }
+      }));
+      const consistent = loaded.every(p => p.total === first.total && p.profile?.id === first.profile?.id);
+      const runs = loaded.flatMap(p => p.runs);
       const ids = new Set(runs.map(r => r.id));
       if (consistent && ids.size === first.total && runs.length === first.total) {
         // A bounded offset API has no snapshot token. Check its head again before publishing aggregates.
@@ -173,6 +177,6 @@
         page.offset !== offset || page.limit !== 100 || page.runs.length !== Math.min(100, Math.max(0, page.total - offset)) ||
         page.runs.some(r => typeof r.id !== 'string' || !r.id || !Array.isArray(r.splits))) throw new Error('INCOMPLETE_HISTORY');
   }
-  return { METRICS, MODES, modeOf, visible, recordEligible, duration, dayAt, seasonOf, normalize, scoped, entries,
+  return { METRICS, MODES, modeOf, visible, duration, dayAt, seasonOf, normalize, scoped, entries,
     fastest, baseline, difference, summarize, chartScale, loadHistory, validatePage, signature };
 });
