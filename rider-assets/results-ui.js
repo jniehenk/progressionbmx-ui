@@ -1,0 +1,200 @@
+/* Public, read-only rider results. No persisted rider data or browser credentials. */
+(function () {
+  'use strict';
+  const M = window.PBMXResults, $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const chip = params.get('chip'), profile = params.get('profile');
+  const state = { mode: params.get('mode') === 'practice' ? 'practice' : 'gate', view: params.get('view') === 'season' ? 'season' : 'day',
+    metric: null, season: params.get('season'), context: null, day: /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : null,
+    comparison: 'recent', showAll: false, recordedCount: 12 };
+  state.metric = M.MODES[state.mode].includes(params.get('metric')) ? params.get('metric') : M.MODES[state.mode][0];
+  let payload = null, runs = [], track = null, summary = null, controller = null, requestId = 0, lastFull = 0, timer = null;
+  let chartFrame = 0, expandedIds = new Set();
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const seconds = value => value == null ? '—' : `${(value / 1000).toFixed(3)} s`;
+  const dateLabel = day => day ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(`${day}T12:00:00Z`)) : 'No sessions';
+  const timeLabel = run => new Intl.DateTimeFormat('en-US', { timeZone: track.time_zone, hour: 'numeric', minute: '2-digit' }).format(new Date(run.occurred_at));
+  const metricLabel = metric => state.mode === 'practice' && metric === 'FULL_LAP_ELAPSED' ? 'Timed Lap' : M.METRICS[metric];
+  const delta = value => `<span class="pb-delta pb-${value == null || value === 0 ? 'neutral' : value < 0 ? 'faster' : 'slower'}">${value == null ? '—' : `${value === 0 ? '=' : value < 0 ? '−' : '+'}${seconds(Math.abs(value))}`}</span>`;
+  function button(text, key, value, active) { return `<button type="button" data-${key}="${escape(value)}" aria-pressed="${active}">${escape(text)}</button>`; }
+  function options(id, items, selected) {
+    $(id).innerHTML = items.map(item => `<option value="${escape(item.value)}"${item.value === selected ? ' selected' : ''}>${escape(item.label)}</option>`).join('');
+  }
+  function reconcile() {
+    const modes = runs.filter(r => r.mode === state.mode && r.day);
+    const seasons = [...new Set(modes.map(r => r.season))].sort().reverse();
+    if (!seasons.includes(state.season)) state.season = seasons[0] || null;
+    const within = modes.filter(r => r.season === state.season);
+    const contexts = [...new Set(within.slice().reverse().map(r => r.context))];
+    if (!contexts.includes(state.context)) state.context = contexts[0] || null;
+    options('season', seasons.map(value => ({ value, label: track.season_start_month === 1 ? `${value} season` : `${value}–${Number(value)+1} season` })), state.season);
+    const setupItems = contexts.map((value, i) => {
+      const entries = within.filter(r => r.context === value);
+      return { value, label: `${i === 0 ? 'Latest setup' : `Earlier setup ${i}`} · ${dateLabel(entries.at(-1).day)}` };
+    });
+    options('setup', setupItems, state.context); $('setup-label').hidden = contexts.length < 2;
+    summary = M.summarize(runs, state);
+    // Do not switch a chosen date merely because that metric has no times on it.
+    const allDates = [...new Set(M.scoped(runs, state).map(r => r.day))].sort().reverse();
+    if (!state.day || !allDates.includes(state.day)) state.day = allDates[0] || null;
+    summary = M.summarize(runs, state); summary.navigationDates = allDates;
+  }
+  function recordNote(value) {
+    if (!value) return '';
+    const ref = summary.priorRecord.value;
+    if (ref == null) return '<span class="pb-small">First season benchmark</span>';
+    const difference = M.difference(value.value, ref);
+    return `<span class="pb-season-trend">${delta(difference)} · ${difference < 0 ? 'New season best' : difference > 0 ? 'Off season best' : 'Matched season best'}</span>`;
+  }
+  function stat(label, value, detail, best = false) {
+    return `<div class="pb-stat${best ? ' pb-best-stat' : ''}"><span class="pb-stat-label">${escape(label)}</span><strong class="pb-value">${value}</strong>${detail}</div>`;
+  }
+  function splitMarkup(run) {
+    return M.MODES[state.mode].map(metric => `<span>${escape(metricLabel(metric))}<b>${seconds(M.duration(run, metric))}</b></span>`).join('') +
+      (M.duration(run, 'STRAIGHT2_SPLIT') == null ? '' : `<span>Second Straight<b>${seconds(M.duration(run, 'STRAIGHT2_SPLIT'))}</b></span>`);
+  }
+  function row(entry, recorded = false) {
+    const season = state.view === 'season';
+    const best = recorded ? null : season ? summary.seasonBest : summary.dayBest;
+    const isBest = best && entry.value === best.value;
+    const badge = isBest ? season ? 'Season best' : 'Day best' : '';
+    const open = expandedIds.has(entry.run.id);
+    return `<details class="pb-run${isBest ? ' pb-best-row' : ''}" data-run-id="${escape(entry.run.id)}"${open ? ' open' : ''}><summary><span class="pb-row-name"><span>${season ? `${escape(dateLabel(entry.day))} · ` : ''}${escape(timeLabel(entry.run))}</span><span class="pb-small">Effort ${escape(entry.index)}${badge ? ` · <span class="pb-badge">${badge}</span>` : ''}</span></span><span class="pb-row-values"><span class="pb-run-time">${seconds(entry.value)}</span>${!season && !recorded ? delta(M.difference(entry.value, summary.reference.value)) : ''}</span></summary><div class="pb-splits">${splitMarkup(entry.run)}</div>${isBest && !season ? recordNote(entry) : ''}</details>`;
+  }
+  function render() {
+    expandedIds = new Set([...document.querySelectorAll('details[data-run-id][open]')].map(el => el.dataset.runId));
+    reconcile();
+    const season = state.view === 'season', s = summary, dates = s.navigationDates;
+    $('results-app').dataset.mode = state.mode; $('results-app').dataset.scope = state.view;
+    $('track-context').textContent = [track.name || track.id, state.season && `${state.season} season`, state.mode === 'gate' ? 'Gate sessions' : 'No-gate practice'].filter(Boolean).join(' · ');
+    document.querySelectorAll('[data-mode]').forEach(el => { if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(el.dataset.mode === state.mode)); });
+    const today = M.dayAt(new Date().toISOString(), track.time_zone);
+    $('periods').innerHTML = button('Season', 'view', 'season', season) + dates.slice(0, 3).map((day, i) => button(`${i === 0 ? 'Latest · ' : ''}${day === today ? 'Today' : dateLabel(day)}`, 'day', day, !season && state.day === day)).join('') +
+      `<select id="all-sessions" aria-label="All sessions"><option value="">All sessions</option>${dates.map(day => `<option value="${day}"${!season && state.day === day && !dates.slice(0,3).includes(day) ? ' selected' : ''}>${escape(dateLabel(day))}</option>`).join('')}</select>`;
+    $('metrics').innerHTML = M.MODES[state.mode].map(metric => button(metricLabel(metric), 'metric', metric, state.metric === metric)).join('');
+    $('chart-title').textContent = `${metricLabel(state.metric)} · ${season ? 'Season progress' : dateLabel(state.day)}`;
+    $('chart-context').textContent = season ? `${s.progress.length} sessions` : `${s.dayEntries.length} efforts · riding order`;
+    renderChart();
+    const latest = s.progress.at(-1), current = season ? latest : s.dayBest;
+    $('stats').innerHTML = stat(season ? 'Latest session best' : 'Day best', seconds(current?.value), `${!season ? recordNote(current) : ''}<span class="pb-small">${current ? `${escape(dateLabel(current.day))} · ${escape(timeLabel(current.run))}` : 'No eligible times yet'}</span>`, !!current) +
+      stat('Season best', seconds(s.seasonBest?.value), `<span class="pb-small">${s.seasonBest ? escape(dateLabel(s.seasonBest.day)) : '—'}</span>`) +
+      (season ? '' : stat('Versus previous session', delta(current && s.previousBest ? M.difference(current.value, s.previousBest.value) : null), `<span class="pb-small">${s.previousBest ? `Compared with ${escape(dateLabel(s.previousBest.day))}` : 'No earlier sessions'}</span>`));
+    $('list-title').textContent = `${season ? 'Fastest' : 'Latest'} ${metricLabel(state.metric).toLowerCase()} times`;
+    $('list-context').textContent = `${season ? 'Season · fastest first' : `${dateLabel(state.day)} · newest first`} · ${s.rows.length} of ${season ? s.list.length : s.dayEntries.length}`;
+    $('comparison').hidden = season; $('legend').hidden = season;
+    document.querySelectorAll('[data-comparison]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.comparison === state.comparison)));
+    $('reference').textContent = s.reference.value == null ? (state.comparison === 'daily' ? 'No eligible times yet' : 'No earlier sessions') : `${s.reference.label} · ${seconds(s.reference.value)}`;
+    $('runs').innerHTML = s.rows.length ? s.rows.map(e => row(e)).join('') : '<p class="pb-status">No eligible times for this selection.</p>';
+    $('show-all').hidden = season || s.dayEntries.length <= 12;
+    $('show-all').textContent = state.showAll ? 'Show latest 12' : `Show all ${s.dayEntries.length} times for the day`;
+    $('show-all').setAttribute('aria-expanded', String(state.showAll));
+    // Keep uncertain history accessible without promoting it into a chart, record or comparison.
+    const recorded = s.recorded.filter(e => season || e.day === state.day).slice().reverse();
+    $('recorded-history').hidden = !recorded.length;
+    $('recorded-runs').innerHTML = recorded.slice(0, state.recordedCount).map(e => row(e, true)).join('');
+    $('recorded-more').hidden = recorded.length <= state.recordedCount;
+    $('workspace').hidden = false;
+  }
+  function renderChart() {
+    const s = summary, season = state.view === 'season', data = season ? s.progress : s.dayEntries;
+    if (!data.length) { $('chart').innerHTML = '<div class="pb-chart-empty">No eligible times yet</div>'; return; }
+    const available = $('chart').parentElement.clientWidth || 700;
+    const width = Math.max(available, season ? 360 : data.length * 38 + 70), height = 270;
+    const left = 56, right = width - 16, top = 55, bottom = height - 46;
+    const scale = M.chartScale(data.map(e => e.value), state.metric);
+    const y = value => bottom - (value - scale.low) / (scale.high - scale.low) * (bottom - top);
+    const bestValue = Math.min(...data.map(e => e.value));
+    let svg = `<svg class="pb-chart" role="img" aria-label="${escape(metricLabel(state.metric))} in seconds, ${season ? 'best per session' : 'every effort in riding order'}" viewBox="0 0 ${width} ${height}" style="width:${width}px"><text class="pb-axis-title" x="${left}" y="15">Seconds</text>`;
+    const minor = state.metric === 'START_30FT';
+    for (let tick = scale.low; tick <= scale.high; tick += scale.step) {
+      const major = !minor || tick % 500 === 0;
+      svg += `<line class="${major ? 'pb-grid' : 'pb-minor-grid'}" x1="${left}" x2="${right}" y1="${y(tick)}" y2="${y(tick)}"/>`;
+      if (major || tick === scale.low || tick === scale.high) svg += `<text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end">${(tick / 1000).toFixed(minor || scale.step < 100 ? 2 : 1)}</text>`;
+    }
+    if (season) {
+      const first = Date.parse(`${data[0].day}T12:00:00Z`), last = Date.parse(`${data.at(-1).day}T12:00:00Z`);
+      const x = e => first === last ? (left + right) / 2 : left + (Date.parse(`${e.day}T12:00:00Z`) - first) / (last - first) * (right - left);
+      svg += `<path class="pb-trend" d="${data.map((e, i) => `${i ? 'L' : 'M'}${x(e)},${y(e.value)}`).join(' ')}"/>`;
+      data.forEach((e, i) => {
+        const url = new URL(location.href); url.searchParams.set('date', e.day); url.searchParams.set('view', 'day');
+        svg += `<a href="${escape(url.pathname + url.search)}" data-day="${e.day}" aria-label="${escape(dateLabel(e.day))}, ${seconds(e.value)}"><circle class="pb-dot" cx="${x(e)}" cy="${y(e.value)}" r="5"><title>${escape(dateLabel(e.day))}: ${seconds(e.value)}</title></circle></a>`;
+        if (i === 0 || i === data.length - 1 || (width > 600 && i === Math.floor(data.length/2))) svg += `<text x="${x(e)}" y="${bottom + 22}" text-anchor="${i === 0 ? 'start' : i === data.length-1 ? 'end' : 'middle'}">${escape(dateLabel(e.day))}</text>`;
+      });
+    } else {
+      const unit = (right - left) / data.length, bar = Math.min(38, unit * .65);
+      const bestIndex = data.findIndex(e => e.value === bestValue), bestX = left + unit * (bestIndex + .5);
+      const labelX = Math.max(left + 42, Math.min(right - 42, bestX));
+      svg += `<text class="pb-best-value" x="${labelX}" y="35" text-anchor="middle">${seconds(bestValue)}</text><path class="pb-best-guide" d="M${labelX},40 L${bestX},${top - 6} L${bestX},${y(bestValue)}"/>`;
+      data.forEach((e, i) => {
+        const x = left + unit * (i + .5);
+        svg += `<rect class="${e.value === bestValue ? 'pb-fastest' : 'pb-bar'}" x="${x - bar/2}" y="${y(e.value)}" width="${bar}" height="${bottom-y(e.value)}"><title>Effort ${escape(e.index)} · ${escape(timeLabel(e.run))} · ${seconds(e.value)}</title></rect><text x="${x}" y="${bottom + 20}" text-anchor="middle">${escape(e.index)}</text>`;
+      });
+      svg += `<text class="pb-axis-title" x="${(left+right)/2}" y="${height - 4}" text-anchor="middle">Effort</text>`;
+    }
+    $('chart').innerHTML = svg + '</svg>';
+  }
+  function navigate(change, reset = true) {
+    Object.assign(state, change); if (reset) { state.showAll = false; state.recordedCount = 12; }
+    render();
+    const url = new URL(location.href);
+    for (const key of ['mode','view','metric','season','date']) { const value = key === 'date' ? state.day : state[key]; if (value) url.searchParams.set(key, value); else url.searchParams.delete(key); }
+    history.replaceState(null, '', url.pathname + url.search);
+  }
+  $('results-app').addEventListener('click', event => {
+    const el = event.target.closest('button, a[data-day]'); if (!el) return;
+    if (el.dataset.mode) navigate({ mode: el.dataset.mode, metric: M.MODES[el.dataset.mode][0], day: null, context: null });
+    else if (el.dataset.metric) navigate({ metric: el.dataset.metric });
+    else if (el.dataset.day) { event.preventDefault(); navigate({ day: el.dataset.day, view: 'day' }); }
+    else if (el.dataset.view) navigate({ view: el.dataset.view }, false);
+    else if (el.dataset.comparison) navigate({ comparison: el.dataset.comparison }, false);
+    else if (el.id === 'show-all') navigate({ showAll: !state.showAll }, false);
+    else if (el.id === 'recorded-more') navigate({ recordedCount: state.recordedCount + 100 }, false);
+    else if (el.id === 'refresh') refresh(true);
+  });
+  $('results-app').addEventListener('change', event => {
+    const el = event.target;
+    if (el.id === 'all-sessions' && el.value) navigate({ day: el.value, view: 'day' });
+    else if (el.id === 'season') navigate({ season: el.value, context: null, day: null });
+    else if (el.id === 'setup') navigate({ context: el.value, day: null });
+  });
+  async function get(resource, signal) {
+    const response = await fetch(`/api/track?${resource}`, { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]), cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error([401,403,404].includes(response.status) ? 'NOT_AVAILABLE' : 'TRACK_UNAVAILABLE');
+    return response.json();
+  }
+  async function refresh(force = false) {
+    if (document.hidden) return;
+    clearTimeout(timer); controller?.abort(); controller = new AbortController(); const token = ++requestId;
+    const signal = controller.signal;
+    if (!payload) $('status').textContent = 'Loading your sessions…';
+    try {
+      if ((!chip && !/^[a-z0-9-]{1,80}$/.test(profile || '')) || (chip && profile)) throw new Error('NOT_AVAILABLE');
+      const health = await get('resource=health', signal);
+      if (token !== requestId) return;
+      if (!health.track?.time_zone || !health.track?.season_start_month) throw new Error('TRACK_CONFIG');
+      const full = force || Date.now() - lastFull > 60000;
+      const next = await M.loadHistory((offset, pageSignal) => {
+        const query = new URLSearchParams({ resource: chip ? 'chip-results' : 'runs', limit: '100', offset: String(offset), [chip ? 'chip' : 'profile']: chip || profile });
+        return get(query, pageSignal);
+      }, { signal, previous: payload, full });
+      if (token !== requestId) return;
+      track = health.track; runs = M.normalize(next, track); payload = next;
+      if (full) lastFull = Date.now();
+      $('rider-name').textContent = chip ? `Chip ${next.chip_identity || chip}` : next.profile?.name || 'Rider results';
+      $('status').textContent = ''; render();
+    } catch (error) {
+      if (token !== requestId || signal.aborted) return;
+      // Clear stale public history on any failed refresh, including privacy changes.
+      payload = null; runs = []; summary = null; $('workspace').hidden = true; $('runs').replaceChildren(); $('recorded-runs').replaceChildren(); $('chart').replaceChildren();
+      for (const id of ['stats','periods','metrics','reference','list-context','chart-context','season','setup']) $(id).replaceChildren();
+      $('rider-name').textContent = 'Rider results'; $('track-context').textContent = '';
+      $('status').textContent = ({NOT_AVAILABLE:'These results are not available.', TRACK_CONFIG:'Track session settings are not available yet.', HISTORY_LIMIT:'The full history needs a track update before it can be displayed.', HISTORY_CHANGED:'Results changed while loading. Please refresh.', INCOMPLETE_HISTORY:'The complete history could not be loaded. Please refresh.'})[error.message] || 'The track is temporarily unavailable. Please refresh.';
+    } finally {
+      if (token === requestId) timer = setTimeout(() => refresh(), 15000);
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); controller?.abort(); ++requestId; } else refresh(true); });
+  window.addEventListener('pagehide', () => { controller?.abort(); clearTimeout(timer); });
+  window.addEventListener('resize', () => { cancelAnimationFrame(chartFrame); chartFrame = requestAnimationFrame(() => { if (summary) renderChart(); }); });
+  refresh(true);
+})();

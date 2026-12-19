@@ -4,3 +4,7 @@ __pycache__/
 *.sqlite*
 historical_preview/local_store.py
 historical_preview/dev_server.py
+tests/
+docs/
+*.test.js
+.github/
