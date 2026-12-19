@@ -94,8 +94,8 @@
       if (season) improvement = M.seasonImprovement(s.progress);
       else if (s.dayBest && target.value > 0) improvement = (target.value - s.dayBest.value) / target.value * 100;
     }
-    $('improvement-label').textContent = season ? 'Season improvement' :
-      recent ? `Best vs ${target.label}` : 'Best vs prior season best';
+    $('improvement-label').textContent = season ? 'Season improvement' : 'Recent trend';
+    $('season-improvement').title = season ? '' : recent ? `Day best vs ${target.label}` : 'Day best vs season best before this date';
     const roundedImprovement = improvement == null ? null : Math.sign(improvement) * Math.round(Math.abs(improvement) * 10) / 10;
     $('season-improvement').hidden = false;
     $('season-improvement').className = `pb-improvement pb-${roundedImprovement == null || roundedImprovement === 0 ? 'neutral' : roundedImprovement > 0 ? 'faster' : 'slower'}`;
@@ -143,7 +143,6 @@
     if (season) {
       const first = Date.parse(`${data[0].day}T12:00:00Z`), last = Date.parse(`${data.at(-1).day}T12:00:00Z`);
       const x = e => first === last ? (left + right) / 2 : left + (Date.parse(`${e.day}T12:00:00Z`) - first) / (last - first) * (right - left);
-      if (trend) svg += `<path class="pb-season-fit" d="M${left},${y(trend.startValue)} L${right},${y(trend.endValue)}"/>`;
       svg += `<path class="pb-trend" d="${data.map((e, i) => `${i ? 'L' : 'M'}${x(e)},${y(e.value)}`).join(' ')}"/>`;
       data.forEach((e, i) => {
         const url = new URL(location.href); url.searchParams.set('date', e.day); url.searchParams.set('view', 'day');
@@ -151,6 +150,7 @@
         svg += `<a href="${escape(url.pathname + url.search)}" data-day="${e.day}" aria-label="${escape(dateLabel(e.day))}, ${seconds(e.value)}"><circle class="pb-dot" cx="${x(e)}" cy="${y(e.value)}" r="3"><title>${escape(dateLabel(e.day))}: ${seconds(e.value)}</title></circle></a>`;
         if (i === 0 || i === data.length - 1 || (width > 600 && i === Math.floor(data.length/2))) svg += `<text x="${x(e)}" y="${bottom + 22}" text-anchor="${i === 0 ? 'start' : i === data.length-1 ? 'end' : 'middle'}">${escape(dateLabel(e.day))}</text>`;
       });
+      if (trend) svg += `<path class="pb-season-fit" d="M${left},${y(trend.startValue)} L${right},${y(trend.endValue)}"/>`;
     } else {
       const unit = (right - left) / data.length, bar = Math.min(38, unit * .65);
       const bestIndex = data.findIndex(e => e.value === bestValue);

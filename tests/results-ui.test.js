@@ -47,6 +47,7 @@ test('season UI hides all comparison content, date drilldown restores daily refe
     a.click('[data-comparison="season"]');a.click('[data-view="season"]');
     assert.equal(a.d.getElementById('comparison').hidden,true);assert.equal(a.d.getElementById('legend').hidden,true);assert.equal(a.d.getElementById('show-all').hidden,true);
     assert.equal(a.d.querySelectorAll('#runs .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-stat').length,2);assert.equal(a.d.querySelectorAll('#chart circle').length,4);assert.equal(a.d.querySelectorAll('#stats .pb-best-stat').length,0);assert.equal(a.d.querySelectorAll('#chart .pb-season-fit').length,1);
+    assert.ok(a.d.querySelector('#chart .pb-season-fit:last-child'));
     assert.match(a.d.getElementById('list-title').textContent,/Fastest/);assert.equal(a.d.querySelectorAll('#runs details').length,12);
     a.click('#chart a');assert.equal(a.d.querySelectorAll('#chart .pb-season-fit').length,0);assert.equal(a.d.getElementById('comparison').hidden,false);assert.equal(a.d.querySelector('[data-comparison="season"]').getAttribute('aria-pressed'),'true');
   }finally{a.dom.window.close();}
@@ -132,9 +133,9 @@ test('season percentage uses method 1, updates by mode and metric, and switches 
   const a=await boot();try{
     assert.equal(a.d.getElementById('season-improvement').hidden,false);
     const badge=()=>a.d.getElementById('season-improvement').textContent;
-    assert.equal(badge(),'+6.7%Best vs 3-session avg');
-    a.click('[data-comparison="season"]');assert.equal(badge(),'+3.4%Best vs prior season best');
-    a.click('[data-comparison="daily"]');assert.equal(badge(),'+3.4%Best vs prior season best');
+    assert.equal(badge(),'+6.7%Recent trend');
+    a.click('[data-comparison="season"]');assert.equal(badge(),'+3.4%Recent trend');
+    a.click('[data-comparison="daily"]');assert.equal(badge(),'+3.4%Recent trend');
     const dates=a.d.getElementById('all-sessions');
     dates.value='2026-10-07';dates.dispatchEvent(new a.dom.window.Event('change',{bubbles:true}));
     assert.equal(a.d.getElementById('improvement-value').textContent,'—');
