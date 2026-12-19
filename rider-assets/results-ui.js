@@ -87,6 +87,11 @@
     $('metrics').innerHTML = M.MODES[state.mode].map(metric => button(metricLabel(metric), 'metric', metric, state.metric === metric)).join('');
     $('chart-title').textContent = `${metricLabel(state.metric)} · ${season ? 'Season progress' : dateLabel(state.day)}`;
     $('chart-context').textContent = season ? `${s.progress.length} sessions` : `${s.dayEntries.length > 12 ? `Latest 12 of ${s.dayEntries.length}` : s.dayEntries.length} runs · riding order`;
+    const improvement = season && payload.complete ? M.seasonImprovement(s.progress) : null;
+    const roundedImprovement = improvement == null ? null : Math.sign(improvement) * Math.round(Math.abs(improvement) * 10) / 10;
+    $('season-improvement').hidden = !season;
+    $('season-improvement').className = `pb-improvement pb-${roundedImprovement == null || roundedImprovement === 0 ? 'neutral' : roundedImprovement > 0 ? 'faster' : 'slower'}`;
+    $('improvement-value').textContent = roundedImprovement == null ? '—' : `${roundedImprovement > 0 ? '+' : roundedImprovement < 0 ? '−' : ''}${Math.abs(roundedImprovement).toFixed(1)}%`;
     $('workspace').hidden = false;
     renderChart();
     const latest = s.progress.at(-1), current = season ? latest : s.dayBest;
@@ -222,7 +227,8 @@
       controller.abort();
       // Clear stale public history on any failed refresh, including privacy changes.
       payload = null; runs = []; summary = null; $('workspace').hidden = true; $('runs').replaceChildren(); $('chart').replaceChildren();
-      for (const id of ['stats','periods','metrics','reference','list-context','chart-context','season','setup']) $(id).replaceChildren();
+      for (const id of ['stats','periods','metrics','reference','list-context','chart-context','season','setup','improvement-value']) $(id).replaceChildren();
+      $('season-improvement').hidden = true;
       $('rider-name').textContent = 'Rider results'; $('track-context').textContent = '';
       $('status').textContent = ({NOT_AVAILABLE:'These results are not available.', TRACK_CONFIG:'Track session settings are not available yet.', HISTORY_LIMIT:'The full history needs a track update before it can be displayed.', HISTORY_CHANGED:'Results changed while loading. Please refresh.', INCOMPLETE_HISTORY:'The complete history could not be loaded. Please refresh.'})[error.message] || 'The track is temporarily unavailable. Please refresh.';
     } finally {

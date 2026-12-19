@@ -19,6 +19,11 @@
 #results-app h2{font-size:18px}
 #results-app .pb-muted{color:var(--pb-muted);font-size:14px}
 #results-app .pb-heading{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#results-app .pb-chart-heading{align-items:flex-start;flex-wrap:nowrap}
+#results-app .pb-chart-heading-copy{display:grid;gap:3px;min-width:0}
+#results-app .pb-improvement{display:grid;gap:3px;text-align:right;flex:0 0 auto}
+#results-app .pb-improvement strong{font-size:clamp(28px,4vw,38px);font-weight:700;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#results-app .pb-improvement span{font-size:11px;color:var(--pb-muted);white-space:nowrap}
 #results-app .pb-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #results-app .pb-mode button{font-weight:700;padding:12px 10px}
 #results-app .pb-mode button[aria-pressed=true]{background:#0e1b2c;color:#fff;border-color:#72bd45;box-shadow:inset 0 -3px #72bd45}

@@ -127,6 +127,16 @@
     if (!(startValue > 0 && endValue > 0)) return null;
     return { first, last, startValue, endValue };
   }
+  function seasonImprovement(progress) {
+    const points = progress.filter(e => Number.isFinite(e.value) && e.value > 0 &&
+      Number.isFinite(Date.parse(`${e.day}T12:00:00Z`))).slice().sort((a, b) => a.day.localeCompare(b.day));
+    // Compare equal, non-overlapping groups of session bests. Short seasons use 1–2 per end.
+    const count = Math.min(3, Math.floor(points.length / 2));
+    if (!count) return null;
+    const mean = group => group.reduce((sum, e) => sum + e.value, 0) / count;
+    const start = mean(points.slice(0, count)), latest = mean(points.slice(-count));
+    return (start - latest) / start * 100;
+  }
   function summarize(runs, selection) {
     const list = entries(scoped(runs, selection), selection.metric);
     const dates = [...new Set(list.map(e => e.day))].sort().reverse();
@@ -195,5 +205,5 @@
         page.runs.some(r => typeof r.id !== 'string' || !r.id || !Array.isArray(r.splits))) throw new Error('INCOMPLETE_HISTORY');
   }
   return { METRICS, MODES, modeOf, visible, duration, dayAt, seasonOf, normalize, scoped, entries,
-    fastest, baseline, difference, seasonTrend, summarize, chartScale, loadHistory, validatePage, signature };
+    fastest, baseline, difference, seasonTrend, seasonImprovement, summarize, chartScale, loadHistory, validatePage, signature };
 });

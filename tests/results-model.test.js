@@ -131,3 +131,18 @@ test('season trend supports unchanged and slower seasons, without inventing a sp
   trend=M.seasonTrend(days.map((day,i)=>({day,value:30000+i*1000})));assert.equal(trend.startValue,30000);assert.equal(trend.endValue,32000);
   assert.equal(M.seasonTrend([]),null);assert.equal(M.seasonTrend([{day:days[0],value:30000},{day:days[1],value:29000}]),null);
 });
+
+test('season improvement compares first three and last three session bests with equal weighting', () => {
+  const values=[30000,33000,27000,10000,24000,27000,30000];
+  const points=values.map((value,i)=>({day:`2026-04-0${i+1}`,value}));const before=JSON.stringify(points);
+  assert.equal(M.seasonImprovement(points),10);assert.equal(M.seasonImprovement([...points].reverse()),10);assert.equal(JSON.stringify(points),before);
+});
+test('short seasons use disjoint groups and distinguish missing, unchanged and slower results', () => {
+  const points=values=>values.map((value,i)=>({day:`2026-04-0${i+1}`,value}));
+  assert.equal(M.seasonImprovement([]),null);assert.equal(M.seasonImprovement(points([30000])),null);
+  assert.equal(M.seasonImprovement(points([30000,27000])),10);assert.equal(M.seasonImprovement(points([30000,10000,27000])),10);
+  assert.equal(M.seasonImprovement(points([30000,30000,24000,30000])),10);
+  assert.equal(M.seasonImprovement(points([30000,30000,10000,24000,30000])),10);
+  assert.equal(M.seasonImprovement(points([30000,30000,30000,30000,30000,30000])),0);
+  assert.equal(M.seasonImprovement(points([30000,33000])),-10);
+});
