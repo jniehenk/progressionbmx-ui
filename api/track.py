@@ -89,6 +89,23 @@ def prepare(method,url,body,headers,env):
         data=json.dumps(value).encode()
     return Request(base.rstrip('/')+'/track-api/v1/'+resource+('?' +urlencode({k:v[0] for k,v in q.items()}) if q else ''),data=data,headers=outbound,method=method),correlation
 
+def public_track_metadata(data, env):
+    """Read-side public display config; never infer another track's timezone."""
+    track_id=str(data.get('track_id', env.get('PBMX_TRACK_ID', '')))
+    known={'mlbmx': ('Moses Lake BMX', 'America/Los_Angeles')}
+    name,zone=known.get(track_id.lower(), (track_id, None))
+    zone=env.get('PBMX_TRACK_TIMEZONE', zone)
+    month=env.get('PBMX_SEASON_START_MONTH', '1')
+    try:
+        month=int(month)
+        if not 1 <= month <= 12: raise ValueError()
+        from zoneinfo import ZoneInfo
+        if zone: ZoneInfo(zone)
+    except (ValueError, KeyError):
+        zone=None; month=None
+    return {**data, 'track': {'id':track_id, 'name':env.get('PBMX_TRACK_NAME', name),
+        'time_zone':zone, 'season_start_month':month}}
+
 def forward(method,url,body,headers,env=None,opener=None,response_headers=None):
     correlation=uuid.uuid4().hex
     try:
@@ -99,7 +116,10 @@ def forward(method,url,body,headers,env=None,opener=None,response_headers=None):
                 if cookie.startswith('__Host-pbmx-registration=') and all(part in cookie for part in ('HttpOnly','SameSite=Strict','Secure','Path=/')):response_headers['Set-Cookie']=cookie
             raw=response.read(1000001)
             if len(raw)>1000000:raise GatewayError(502,'RESPONSE_LIMIT')
-            return 200,json.loads(raw),correlation
+            value=json.loads(raw)
+            if method=='GET' and parse_qs(urlsplit(url).query).get('resource',['health'])==['health'] and isinstance(value,dict):
+                value=public_track_metadata(value, os.environ if env is None else env)
+            return 200,value,correlation
     except GatewayError as e:return e.status,{'error':e.code},correlation
     except HTTPError as e:
         code=e.code

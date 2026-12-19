@@ -1,0 +1,22 @@
+name: Rider results checks
+on:
+  pull_request:
+  push:
+    branches: [codex/rider-results-redesign]
+permissions:
+  contents: read
+jobs:
+  read-side-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix tests
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: node --check rider-assets/results-ui.js
