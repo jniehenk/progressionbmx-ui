@@ -46,9 +46,9 @@ test('season UI hides all comparison content, date drilldown restores daily refe
   const a=await boot();try{
     a.click('[data-comparison="season"]');a.click('[data-view="season"]');
     assert.equal(a.d.getElementById('comparison').hidden,true);assert.equal(a.d.getElementById('legend').hidden,true);assert.equal(a.d.getElementById('show-all').hidden,true);
-    assert.equal(a.d.querySelectorAll('#runs .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-stat').length,2);assert.equal(a.d.querySelectorAll('#chart circle').length,4);assert.equal(a.d.querySelectorAll('#stats .pb-best-stat').length,0);
+    assert.equal(a.d.querySelectorAll('#runs .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-stat').length,2);assert.equal(a.d.querySelectorAll('#chart circle').length,4);assert.equal(a.d.querySelectorAll('#stats .pb-best-stat').length,0);assert.equal(a.d.querySelectorAll('#chart .pb-season-fit').length,1);
     assert.match(a.d.getElementById('list-title').textContent,/Fastest/);assert.equal(a.d.querySelectorAll('#runs details').length,12);
-    a.click('#chart a');assert.equal(a.d.getElementById('comparison').hidden,false);assert.equal(a.d.querySelector('[data-comparison="season"]').getAttribute('aria-pressed'),'true');
+    a.click('#chart a');assert.equal(a.d.querySelectorAll('#chart .pb-season-fit').length,0);assert.equal(a.d.getElementById('comparison').hidden,false);assert.equal(a.d.querySelector('[data-comparison="season"]').getAttribute('aria-pressed'),'true');
   }finally{a.dom.window.close();}
 });
 test('mode and metric transitions reset expansion and practice defaults to Rhythm',async()=>{

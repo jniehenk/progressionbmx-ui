@@ -118,3 +118,16 @@ test('aborted history never publishes partial results or starts further pages', 
   await assert.rejects(()=>M.loadHistory(async offset=>{calls++;controller.abort();return page(raw,offset);},{signal:controller.signal}),/ABORTED/);
   assert.equal(calls,1);
 });
+
+test('season trend uses actual date spacing and leaves source progress unchanged', () => {
+  const progress=[{day:'2026-04-01',value:30000},{day:'2026-04-02',value:29900},{day:'2026-04-11',value:29000}];
+  const before=JSON.stringify(progress),trend=M.seasonTrend(progress);
+  assert.ok(Math.abs(trend.startValue-30000)<1e-8);assert.ok(Math.abs(trend.endValue-29000)<1e-8);
+  assert.equal(JSON.stringify(progress),before);assert.equal(trend.last-trend.first,10*86400000);
+});
+test('season trend supports unchanged and slower seasons, without inventing a sparse trend', () => {
+  const days=['2026-04-01','2026-04-05','2026-04-09'];
+  let trend=M.seasonTrend(days.map(day=>({day,value:30000})));assert.equal(trend.startValue,30000);assert.equal(trend.endValue,30000);
+  trend=M.seasonTrend(days.map((day,i)=>({day,value:30000+i*1000})));assert.equal(trend.startValue,30000);assert.equal(trend.endValue,32000);
+  assert.equal(M.seasonTrend([]),null);assert.equal(M.seasonTrend([{day:days[0],value:30000},{day:days[1],value:29000}]),null);
+});

@@ -116,7 +116,8 @@
     const available = $('chart').parentElement.clientWidth || 700;
     const width = Math.max(available, season ? 360 : 280), height = 270;
     const left = 56, right = width - 16, top = 55, bottom = height - 46;
-    const scale = M.chartScale(data.map(e => e.value), state.metric);
+    const trend = season ? M.seasonTrend(data) : null;
+    const scale = M.chartScale([...data.map(e => e.value), ...(trend ? [trend.startValue, trend.endValue] : [])], state.metric);
     const y = value => bottom - (value - scale.low) / (scale.high - scale.low) * (bottom - top);
     const bestValue = s.dayBest?.value;
     let svg = `<svg class="pb-chart" role="img" aria-label="${escape(metricLabel(state.metric))} in seconds, ${season ? 'best per session' : 'latest runs in riding order'}" viewBox="0 0 ${width} ${height}" style="width:${width}px"><text class="pb-axis-title" x="${left}" y="15">Seconds</text>`;
@@ -129,6 +130,7 @@
     if (season) {
       const first = Date.parse(`${data[0].day}T12:00:00Z`), last = Date.parse(`${data.at(-1).day}T12:00:00Z`);
       const x = e => first === last ? (left + right) / 2 : left + (Date.parse(`${e.day}T12:00:00Z`) - first) / (last - first) * (right - left);
+      if (trend) svg += `<path class="pb-season-fit" d="M${left},${y(trend.startValue)} L${right},${y(trend.endValue)}"/>`;
       svg += `<path class="pb-trend" d="${data.map((e, i) => `${i ? 'L' : 'M'}${x(e)},${y(e.value)}`).join(' ')}"/>`;
       data.forEach((e, i) => {
         const url = new URL(location.href); url.searchParams.set('date', e.day); url.searchParams.set('view', 'day');

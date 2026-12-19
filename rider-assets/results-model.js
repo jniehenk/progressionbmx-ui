@@ -110,6 +110,23 @@
     const rounded = Math.sign(raw) * Math.round(Math.abs(raw));
     return rounded === 0 ? 0 : rounded;
   }
+  function seasonTrend(progress) {
+    // One equally weighted session-best point per riding date, on the chart's calendar axis.
+    const points = progress.map(e => ({ date: Date.parse(`${e.day}T12:00:00Z`), value: e.value }))
+      .filter(p => Number.isFinite(p.date) && Number.isFinite(p.value) && p.value > 0)
+      .sort((a, b) => a.date - b.date);
+    if (new Set(points.map(p => p.date)).size < 3) return null;
+    const first = points[0].date, last = points.at(-1).date;
+    const xs = points.map(p => (p.date - first) / 86400000);
+    const meanX = xs.reduce((a, b) => a + b, 0) / points.length;
+    const meanY = points.reduce((sum, p) => sum + p.value, 0) / points.length;
+    const variance = xs.reduce((sum, x) => sum + (x - meanX) ** 2, 0);
+    const slope = points.reduce((sum, p, i) => sum + (xs[i] - meanX) * (p.value - meanY), 0) / variance;
+    const startValue = meanY - slope * meanX;
+    const endValue = meanY + slope * (xs.at(-1) - meanX);
+    if (!(startValue > 0 && endValue > 0)) return null;
+    return { first, last, startValue, endValue };
+  }
   function summarize(runs, selection) {
     const list = entries(scoped(runs, selection), selection.metric);
     const dates = [...new Set(list.map(e => e.day))].sort().reverse();
@@ -178,5 +195,5 @@
         page.runs.some(r => typeof r.id !== 'string' || !r.id || !Array.isArray(r.splits))) throw new Error('INCOMPLETE_HISTORY');
   }
   return { METRICS, MODES, modeOf, visible, duration, dayAt, seasonOf, normalize, scoped, entries,
-    fastest, baseline, difference, summarize, chartScale, loadHistory, validatePage, signature };
+    fastest, baseline, difference, seasonTrend, summarize, chartScale, loadHistory, validatePage, signature };
 });
