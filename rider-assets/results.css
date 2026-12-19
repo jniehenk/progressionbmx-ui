@@ -35,7 +35,7 @@
 #results-app .pb-chart .pb-best-guide{fill:none;stroke:var(--pb-green);stroke-width:1;stroke-dasharray:3 3;opacity:.7;pointer-events:none}
 #results-app .pb-season-trend{font-size:13px;font-weight:600;line-height:1.5}
 #results-app .pb-chart .pb-trend{fill:none;stroke:var(--pb-green);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-#results-app .pb-chart .pb-dot{fill:var(--pb-panel);stroke:var(--pb-green);stroke-width:2}
+#results-app .pb-chart .pb-dot{fill:var(--pb-panel);stroke:var(--pb-green);stroke-width:1.5}
 #results-app .pb-chart .pb-bar{fill:var(--pb-bar)}
 #results-app .pb-chart .pb-fastest{fill:var(--pb-green)}
 #results-app .pb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

@@ -133,7 +133,7 @@
       data.forEach((e, i) => {
         const url = new URL(location.href); url.searchParams.set('date', e.day); url.searchParams.set('view', 'day');
         for (const key of ['mode','metric','season']) url.searchParams.set(key, state[key]);
-        svg += `<a href="${escape(url.pathname + url.search)}" data-day="${e.day}" aria-label="${escape(dateLabel(e.day))}, ${seconds(e.value)}"><circle class="pb-dot" cx="${x(e)}" cy="${y(e.value)}" r="5"><title>${escape(dateLabel(e.day))}: ${seconds(e.value)}</title></circle></a>`;
+        svg += `<a href="${escape(url.pathname + url.search)}" data-day="${e.day}" aria-label="${escape(dateLabel(e.day))}, ${seconds(e.value)}"><circle class="pb-dot" cx="${x(e)}" cy="${y(e.value)}" r="3"><title>${escape(dateLabel(e.day))}: ${seconds(e.value)}</title></circle></a>`;
         if (i === 0 || i === data.length - 1 || (width > 600 && i === Math.floor(data.length/2))) svg += `<text x="${x(e)}" y="${bottom + 22}" text-anchor="${i === 0 ? 'start' : i === data.length-1 ? 'end' : 'middle'}">${escape(dateLabel(e.day))}</text>`;
       });
     } else {
