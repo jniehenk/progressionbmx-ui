@@ -36,7 +36,7 @@
     summary = M.summarize(runs, state);
     // Do not switch a chosen date merely because that metric has no times on it.
     const allDates = [...new Set(M.scoped(runs, state).map(r => r.day))].sort().reverse();
-    if (!state.day || !allDates.includes(state.day)) state.day = allDates[0] || null;
+    if (!state.day || !allDates.includes(state.day)) state.day = summary.dates[0] || allDates[0] || null;
     summary = M.summarize(runs, state); summary.navigationDates = allDates;
   }
   function recordNote(value) {
@@ -50,8 +50,16 @@
     return `<div class="pb-stat${best ? ' pb-best-stat' : ''}"><span class="pb-stat-label">${escape(label)}</span><strong class="pb-value">${value}</strong>${detail}</div>`;
   }
   function splitMarkup(run) {
-    return M.MODES[state.mode].map(metric => `<span>${escape(metricLabel(metric))}<b>${seconds(M.duration(run, metric))}</b></span>`).join('') +
-      (M.duration(run, 'STRAIGHT2_SPLIT') == null ? '' : `<span>Second Straight<b>${seconds(M.duration(run, 'STRAIGHT2_SPLIT'))}</b></span>`);
+    const metrics = [...M.MODES[state.mode]];
+    for (const split of run.splits || []) {
+      if (!metrics.includes(split.id) && (state.mode === 'gate' || split.id !== 'START_30FT')) metrics.push(split.id);
+    }
+    return metrics.map(metric => {
+      const extraLabel = metric === 'STRAIGHT3_ELAPSED' ? (state.mode === 'gate' ? 'Gate to Loop 3' : 'First Loop to Loop 3') :
+        metric === 'STRAIGHT2_SPLIT' ? 'Second Straight' : (run.splits || []).find(split => split.id === metric)?.label;
+      const label = metricLabel(metric) || extraLabel || 'Section';
+      return `<span>${escape(label)}<b>${seconds(M.duration(run, metric))}</b></span>`;
+    }).join('');
   }
   function row(entry, recorded = false) {
     const season = state.view === 'season';
@@ -59,9 +67,10 @@
     const isBest = best && entry.value === best.value;
     const badge = isBest ? season ? 'Season best' : 'Day best' : '';
     const open = expandedIds.has(entry.run.id);
-    return `<details class="pb-run${isBest ? ' pb-best-row' : ''}" data-run-id="${escape(entry.run.id)}"${open ? ' open' : ''}><summary><span class="pb-row-name"><span>${season ? `${escape(dateLabel(entry.day))} · ` : ''}${escape(timeLabel(entry.run))}</span><span class="pb-small">Effort ${escape(entry.index)}${badge ? ` · <span class="pb-badge">${badge}</span>` : ''}</span></span><span class="pb-row-values"><span class="pb-run-time">${seconds(entry.value)}</span>${!season && !recorded ? delta(M.difference(entry.value, summary.reference.value)) : ''}</span></summary><div class="pb-splits">${splitMarkup(entry.run)}</div>${isBest && !season ? recordNote(entry) : ''}</details>`;
+    return `<details class="pb-run${isBest ? ' pb-best-row' : ''}" data-run-id="${escape(entry.run.id)}"${open ? ' open' : ''}><summary><span class="pb-row-name"><span>${season ? `${escape(dateLabel(entry.day))} · ` : ''}${escape(timeLabel(entry.run))}</span><span class="pb-small">Effort ${escape(entry.index)}${badge ? ` · <span class="pb-badge">${badge}</span>` : ''}</span>${isBest && !season ? recordNote(entry) : ''}</span><span class="pb-row-values"><span class="pb-run-time">${seconds(entry.value)}</span>${!season && !recorded ? delta(M.difference(entry.value, summary.reference.value)) : ''}</span></summary><div class="pb-splits">${splitMarkup(entry.run)}</div></details>`;
   }
   function render() {
+    const focus = document.activeElement, focusId = focus?.id, focusData = focus?.dataset ? { ...focus.dataset } : {};
     expandedIds = new Set([...document.querySelectorAll('details[data-run-id][open]')].map(el => el.dataset.runId));
     reconcile();
     const season = state.view === 'season', s = summary, dates = s.navigationDates;
@@ -94,10 +103,16 @@
     $('recorded-runs').innerHTML = recorded.slice(0, state.recordedCount).map(e => row(e, true)).join('');
     $('recorded-more').hidden = recorded.length <= state.recordedCount;
     $('workspace').hidden = false;
+    if (focus && !focus.isConnected) {
+      const replacement = focusId ? $(focusId) : [...document.querySelectorAll('button, a[data-day]')].find(el =>
+        ['mode','metric','day','view','comparison'].some(key => focusData[key] && el.dataset[key] === focusData[key]));
+      replacement?.focus({ preventScroll: true });
+    }
   }
   function renderChart() {
     const s = summary, season = state.view === 'season', data = season ? s.progress : s.dayEntries;
     if (!data.length) { $('chart').innerHTML = '<div class="pb-chart-empty">No eligible times yet</div>'; return; }
+    const scroll = $('chart').parentElement.scrollLeft;
     const available = $('chart').parentElement.clientWidth || 700;
     const width = Math.max(available, season ? 360 : data.length * 38 + 70), height = 270;
     const left = 56, right = width - 16, top = 55, bottom = height - 46;
@@ -117,6 +132,7 @@
       svg += `<path class="pb-trend" d="${data.map((e, i) => `${i ? 'L' : 'M'}${x(e)},${y(e.value)}`).join(' ')}"/>`;
       data.forEach((e, i) => {
         const url = new URL(location.href); url.searchParams.set('date', e.day); url.searchParams.set('view', 'day');
+        for (const key of ['mode','metric','season']) url.searchParams.set(key, state[key]);
         svg += `<a href="${escape(url.pathname + url.search)}" data-day="${e.day}" aria-label="${escape(dateLabel(e.day))}, ${seconds(e.value)}"><circle class="pb-dot" cx="${x(e)}" cy="${y(e.value)}" r="5"><title>${escape(dateLabel(e.day))}: ${seconds(e.value)}</title></circle></a>`;
         if (i === 0 || i === data.length - 1 || (width > 600 && i === Math.floor(data.length/2))) svg += `<text x="${x(e)}" y="${bottom + 22}" text-anchor="${i === 0 ? 'start' : i === data.length-1 ? 'end' : 'middle'}">${escape(dateLabel(e.day))}</text>`;
       });
@@ -132,6 +148,7 @@
       svg += `<text class="pb-axis-title" x="${(left+right)/2}" y="${height - 4}" text-anchor="middle">Effort</text>`;
     }
     $('chart').innerHTML = svg + '</svg>';
+    $('chart').parentElement.scrollLeft = scroll;
   }
   function navigate(change, reset = true) {
     Object.assign(state, change); if (reset) { state.showAll = false; state.recordedCount = 12; }

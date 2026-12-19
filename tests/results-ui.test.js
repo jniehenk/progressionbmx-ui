@@ -88,3 +88,12 @@ test('source HTML escapes API-controlled identity and IDs',async()=>{
   const records=fixture();records[0].id='x"><img src=x onerror=alert(1)>';
   const a=await boot({records});try{a.click('[data-mode="practice"]');assert.equal(a.d.querySelectorAll('#runs img').length,0);assert.equal(a.d.querySelectorAll('#runs details').length,1);}finally{a.dom.window.close();}
 });
+test('initial date has the chosen metric, extra splits remain available and keyboard focus survives',async()=>{
+  const records=fixture();records.unshift({...structuredClone(records[1]),id:'partial-later',occurred_at:'2026-10-22T18:00:00Z',classification:'HALF_TRACK'});
+  records[1].splits.push({id:'STRAIGHT3_ELAPSED',label:'Gate to loop 3',milliseconds:23000});
+  const a=await boot({records});try{
+    assert.match(a.d.getElementById('chart-title').textContent,/Oct 21/);
+    const metric=a.d.querySelector('[data-metric="STRAIGHT1_ELAPSED"]');metric.focus();a.click('[data-metric="STRAIGHT1_ELAPSED"]');assert.equal(a.d.activeElement.dataset.metric,'STRAIGHT1_ELAPSED');
+    a.click('[data-mode="practice"]');assert.match(a.d.getElementById('recorded-runs').textContent+a.d.getElementById('runs').textContent,/First Loop to Loop 3/);
+  }finally{a.dom.window.close();}
+});
