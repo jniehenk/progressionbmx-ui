@@ -29,12 +29,13 @@ async function boot({records=fixture(),query='profile=fixture-rider',fetchHook}=
   return {dom,w,d:w.document,records,setStatus:value=>{status=value;},setDelay:value=>{delayed=value;},scheduled,
     click:selector=>{w.document.querySelector(selector).dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true}));},flush:async()=>{for(let i=0;i<8;i++)await tick();}};
 }
-test('daily UI: 16 bars, latest12, expanded splits, whole-day ties, all/collapse',async()=>{
+test('daily UI: latest 12 bars and rows, whole-day best outside the chart, all/collapse',async()=>{
   const a=await boot();try{
     assert.equal(a.d.getElementById('workspace').hidden,false);assert.equal(a.d.querySelectorAll('#runs details').length,12);
-    assert.equal(a.d.querySelectorAll('#chart rect').length,16);assert.equal(a.d.querySelectorAll('#chart .pb-fastest').length,2);assert.equal(a.d.querySelectorAll('#runs .pb-best-row').length,0);
+    assert.equal(a.d.querySelectorAll('#chart rect').length,12);assert.equal(a.d.querySelectorAll('#chart .pb-fastest').length,0);assert.equal(a.d.querySelectorAll('#runs .pb-best-row').length,0);
     assert.match(a.d.getElementById('stats').textContent,/28.000 s/);assert.equal(a.d.getElementById('show-all').textContent,'Show all 16 times for the day');
-    a.click('#show-all');assert.equal(a.d.querySelectorAll('#runs details').length,16);assert.equal(a.d.querySelectorAll('#runs .pb-best-row').length,2);
+    a.click('#show-all');assert.equal(a.d.querySelectorAll('#runs details').length,16);assert.equal(a.d.querySelectorAll('#runs .pb-best-row').length,2);assert.equal(a.d.querySelectorAll('#chart rect').length,12);assert.equal(a.d.querySelector('#chart .pb-best-value'),null);
+    const chartLabels=[...a.d.querySelectorAll('#chart rect title')].map(el=>el.textContent);assert.match(chartLabels[0],/^Run 5 /);assert.match(chartLabels.at(-1),/^Run 16 /);assert.doesNotMatch(a.d.body.textContent,/Effort|effort/);
     a.d.querySelector('#runs details').open=true;a.click('[data-comparison="daily"]');assert.equal(a.d.querySelectorAll('#runs details').length,16);assert.equal(a.d.querySelector('#runs details').open,true);
     assert.match(a.d.querySelector('#runs .pb-best-row .pb-row-values').textContent,/=0.000 s/);
     assert.match(a.d.querySelector('#runs .pb-splits').textContent,/First Straight/);assert.match(a.d.querySelector('#runs .pb-splits').textContent,/Half Lap/);assert.match(a.d.querySelector('#runs .pb-splits').textContent,/Second Half/);
@@ -45,7 +46,7 @@ test('season UI hides all comparison content, date drilldown restores daily refe
   const a=await boot();try{
     a.click('[data-comparison="season"]');a.click('[data-view="season"]');
     assert.equal(a.d.getElementById('comparison').hidden,true);assert.equal(a.d.getElementById('legend').hidden,true);assert.equal(a.d.getElementById('show-all').hidden,true);
-    assert.equal(a.d.querySelectorAll('#runs .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-stat').length,2);assert.equal(a.d.querySelectorAll('#chart circle').length,4);
+    assert.equal(a.d.querySelectorAll('#runs .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#stats .pb-stat').length,2);assert.equal(a.d.querySelectorAll('#chart circle').length,4);assert.equal(a.d.querySelectorAll('#stats .pb-best-stat').length,0);
     assert.match(a.d.getElementById('list-title').textContent,/Fastest/);assert.equal(a.d.querySelectorAll('#runs details').length,12);
     a.click('#chart a');assert.equal(a.d.getElementById('comparison').hidden,false);assert.equal(a.d.querySelector('[data-comparison="season"]').getAttribute('aria-pressed'),'true');
   }finally{a.dom.window.close();}
@@ -57,15 +58,16 @@ test('mode and metric transitions reset expansion and practice defaults to Rhyth
   }finally{a.dom.window.close();}
 });
 test('start hill chart minor grid is 0.10s and best label stays above every bar',async()=>{
-  const a=await boot();try{
+  const records=fixture();records[1].splits.find(s=>s.id==='START_30FT').milliseconds=1540;
+  const a=await boot({records});try{
     a.click('[data-metric="START_30FT"]');const chart=a.d.getElementById('chart');const lines=[...chart.querySelectorAll('line')];assert.ok(lines.length>=6);assert.ok(chart.querySelector('.pb-minor-grid'));
     const label=Number(chart.querySelector('.pb-best-value').getAttribute('y'));for(const bar of chart.querySelectorAll('rect'))assert.ok(label<Number(bar.getAttribute('y')));
-    const values=[...chart.querySelectorAll('text')].map(x=>x.textContent);assert.ok(values.some(x=>/^1\.50$/.test(x)));assert.match(chart.querySelector('.pb-best-value').textContent,/1.550 s/);
+    const values=[...chart.querySelectorAll('text')].map(x=>x.textContent);assert.ok(values.some(x=>/^1\.50$/.test(x)));assert.match(chart.querySelector('.pb-best-value').textContent,/1.540 s/);
   }finally{a.dom.window.close();}
 });
 test('published unassessed history fills daily and season views without developer assessment labels',async()=>{
   const records=fixture().map(r=>({...r,validity:'UNASSESSED',ranking_eligible:false,date_uncertain:true}));const before=JSON.stringify(records),a=await boot({records});try{
-    assert.equal(a.d.querySelectorAll('#runs details').length,12);assert.equal(a.d.querySelectorAll('#chart rect').length,16);
+    assert.equal(a.d.querySelectorAll('#runs details').length,12);assert.equal(a.d.querySelectorAll('#chart rect').length,12);
     assert.match(a.d.getElementById('stats').textContent,/28.000 s/);assert.match(a.d.getElementById('reference').textContent,/3-session avg/);
     assert.ok(a.d.querySelector('#runs .pb-delta'));assert.equal(a.d.getElementById('recorded-history'),null);assert.doesNotMatch(a.d.body.textContent,/Unassessed|eligible/);
     a.click('#show-all');assert.equal(a.d.querySelectorAll('#runs .pb-best-row').length,2);
@@ -110,7 +112,7 @@ test('complete recent days render before older pages; season claims wait for the
   let release;const pending=new Promise(resolve=>{release=resolve;});
   const a=await boot({records,fetchHook:async url=>{const q=new URL(url,'https://results.example.test').searchParams;if(Number(q.get('offset'))>=100)await pending;}});
   try{
-    assert.equal(a.d.getElementById('workspace').hidden,false);assert.equal(a.d.querySelectorAll('#chart rect').length,16);assert.equal(a.d.querySelectorAll('#runs details').length,12);
+    assert.equal(a.d.getElementById('workspace').hidden,false);assert.equal(a.d.querySelectorAll('#chart rect').length,12);assert.equal(a.d.querySelectorAll('#runs details').length,12);
     assert.match(a.d.getElementById('reference').textContent,/Loading comparison/);assert.equal(a.d.querySelector('[data-view="season"]').disabled,true);
     assert.doesNotMatch(a.d.getElementById('all-sessions').textContent,/Apr 1/);assert.equal(a.d.querySelectorAll('#runs .pb-season-trend').length,0);
     assert.doesNotMatch(a.d.getElementById('stats').textContent,/New season best|First season benchmark/);

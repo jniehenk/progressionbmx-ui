@@ -21,3 +21,7 @@ The production-response copy is local and ignored; it is not committed or deploy
 The gateway bounds history at 10,100 rows and the source API has no snapshot token. The head recheck catches new arrivals and head changes but cannot prove an atomic snapshot during simultaneous older corrections. Twenty records lack a confirmed gate/first-loop anchor and remain outside the two timing modes. The website has no access to the local database/inference implementation; this correction changes only presentation and read scheduling. There is no need to alter historical ranking flags to display personal results.
 
 Production page: https://www.progressionbmx.com/track-rider.html?profile=axel-fields
+
+## Approved follow-up cleanup
+
+The marked chip-number lookup panel, registration helper sentence and rider-directory eyebrow were removed from the track landing page. Rider results use “Run” throughout. Daily charts now show the latest 12 available runs in riding order, retaining their original run numbers, while Show all times expands only the result list. Whole-day bests and references still use the full day; a run outside the visible twelve is not replaced by a falsely labeled chart best. Season progress remains complete. Summary cards are neutral; actual best rows and bars retain their highlights. The 28 model/DOM checks and 7 gateway checks passed after these edits. Earlier references above to 13 Start Hill bars describe the preceding release; that day now displays its latest 12 bars.
