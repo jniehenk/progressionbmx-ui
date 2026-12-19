@@ -46,8 +46,8 @@
     const difference = M.difference(value.value, ref);
     return `<span class="pb-season-trend">${delta(difference)} · ${difference < 0 ? 'New season best' : difference > 0 ? 'Off season best' : 'Matched season best'}</span>`;
   }
-  function stat(label, value, detail, best = false) {
-    return `<div class="pb-stat${best ? ' pb-best-stat' : ''}"><span class="pb-stat-label">${escape(label)}</span><strong class="pb-value">${value}</strong>${detail}</div>`;
+  function stat(label, value, detail) {
+    return `<div class="pb-stat"><span class="pb-stat-label">${escape(label)}</span><strong class="pb-value">${value}</strong>${detail}</div>`;
   }
   function splitMarkup(run) {
     const metrics = [...M.MODES[state.mode]];
@@ -67,7 +67,7 @@
     const isBest = best && entry.value === best.value;
     const badge = isBest ? season ? 'Season best' : 'Day best' : '';
     const open = expandedIds.has(entry.run.id);
-    return `<details class="pb-run${isBest ? ' pb-best-row' : ''}" data-run-id="${escape(entry.run.id)}"${open ? ' open' : ''}><summary><span class="pb-row-name"><span>${season ? `${escape(dateLabel(entry.day))} · ` : ''}${escape(timeLabel(entry.run))}</span><span class="pb-small">Effort ${escape(entry.index)}${badge ? ` · <span class="pb-badge">${badge}</span>` : ''}</span>${isBest && !season ? recordNote(entry) : ''}</span><span class="pb-row-values"><span class="pb-run-time">${seconds(entry.value)}</span>${!season ? delta(M.difference(entry.value, summary.reference.value)) : ''}</span></summary><div class="pb-splits">${splitMarkup(entry.run)}</div></details>`;
+    return `<details class="pb-run${isBest ? ' pb-best-row' : ''}" data-run-id="${escape(entry.run.id)}"${open ? ' open' : ''}><summary><span class="pb-row-name"><span>${season ? `${escape(dateLabel(entry.day))} · ` : ''}${escape(timeLabel(entry.run))}</span><span class="pb-small">Run ${escape(entry.index)}${badge ? ` · <span class="pb-badge">${badge}</span>` : ''}</span>${isBest && !season ? recordNote(entry) : ''}</span><span class="pb-row-values"><span class="pb-run-time">${seconds(entry.value)}</span>${!season ? delta(M.difference(entry.value, summary.reference.value)) : ''}</span></summary><div class="pb-splits">${splitMarkup(entry.run)}</div></details>`;
   }
   function render() {
     const focus = document.activeElement, focusId = focus?.id, focusData = focus?.dataset ? { ...focus.dataset } : {};
@@ -86,10 +86,11 @@
     });
     $('metrics').innerHTML = M.MODES[state.mode].map(metric => button(metricLabel(metric), 'metric', metric, state.metric === metric)).join('');
     $('chart-title').textContent = `${metricLabel(state.metric)} · ${season ? 'Season progress' : dateLabel(state.day)}`;
-    $('chart-context').textContent = season ? `${s.progress.length} sessions` : `${s.dayEntries.length} efforts · riding order`;
+    $('chart-context').textContent = season ? `${s.progress.length} sessions` : `${s.dayEntries.length > 12 ? `Latest 12 of ${s.dayEntries.length}` : s.dayEntries.length} runs · riding order`;
+    $('workspace').hidden = false;
     renderChart();
     const latest = s.progress.at(-1), current = season ? latest : s.dayBest;
-    $('stats').innerHTML = stat(season ? 'Latest session best' : 'Day best', seconds(current?.value), `${!season ? recordNote(current) : ''}<span class="pb-small">${current ? `${escape(dateLabel(current.day))} · ${escape(timeLabel(current.run))}` : 'No times yet'}</span>`, !!current) +
+    $('stats').innerHTML = stat(season ? 'Latest session best' : 'Day best', seconds(current?.value), `${!season ? recordNote(current) : ''}<span class="pb-small">${current ? `${escape(dateLabel(current.day))} · ${escape(timeLabel(current.run))}` : 'No times yet'}</span>`) +
       stat('Season best', payload.complete ? seconds(s.seasonBest?.value) : '—', `<span class="pb-small">${!payload.complete ? 'Loading season…' : s.seasonBest ? escape(dateLabel(s.seasonBest.day)) : '—'}</span>`) +
       (season ? '' : stat('Versus previous session', delta(payload.complete && current && s.previousBest ? M.difference(current.value, s.previousBest.value) : null), `<span class="pb-small">${!payload.complete ? 'Loading sessions…' : s.previousBest ? `Compared with ${escape(dateLabel(s.previousBest.day))}` : 'No earlier sessions'}</span>`));
     $('list-title').textContent = `${season ? 'Fastest' : 'Latest'} ${metricLabel(state.metric).toLowerCase()} times`;
@@ -102,7 +103,6 @@
     $('show-all').hidden = season || s.dayEntries.length <= 12;
     $('show-all').textContent = state.showAll ? 'Show latest 12' : `Show all ${s.dayEntries.length} times for the day`;
     $('show-all').setAttribute('aria-expanded', String(state.showAll));
-    $('workspace').hidden = false;
     if (focus && !focus.isConnected) {
       const replacement = focusId ? $(focusId) : [...document.querySelectorAll('button, a[data-day]')].find(el =>
         ['mode','metric','day','view','comparison'].some(key => focusData[key] && el.dataset[key] === focusData[key]));
@@ -110,16 +110,16 @@
     }
   }
   function renderChart() {
-    const s = summary, season = state.view === 'season', data = season ? s.progress : s.dayEntries;
+    const s = summary, season = state.view === 'season', data = season ? s.progress : s.dayEntries.slice(-12);
     if (!data.length) { $('chart').innerHTML = '<div class="pb-chart-empty">No times yet</div>'; return; }
     const scroll = $('chart').parentElement.scrollLeft;
     const available = $('chart').parentElement.clientWidth || 700;
-    const width = Math.max(available, season ? 360 : data.length * 38 + 70), height = 270;
+    const width = Math.max(available, season ? 360 : 280), height = 270;
     const left = 56, right = width - 16, top = 55, bottom = height - 46;
     const scale = M.chartScale(data.map(e => e.value), state.metric);
     const y = value => bottom - (value - scale.low) / (scale.high - scale.low) * (bottom - top);
-    const bestValue = Math.min(...data.map(e => e.value));
-    let svg = `<svg class="pb-chart" role="img" aria-label="${escape(metricLabel(state.metric))} in seconds, ${season ? 'best per session' : 'every effort in riding order'}" viewBox="0 0 ${width} ${height}" style="width:${width}px"><text class="pb-axis-title" x="${left}" y="15">Seconds</text>`;
+    const bestValue = s.dayBest?.value;
+    let svg = `<svg class="pb-chart" role="img" aria-label="${escape(metricLabel(state.metric))} in seconds, ${season ? 'best per session' : 'latest runs in riding order'}" viewBox="0 0 ${width} ${height}" style="width:${width}px"><text class="pb-axis-title" x="${left}" y="15">Seconds</text>`;
     const minor = state.metric === 'START_30FT';
     for (let tick = scale.low; tick <= scale.high; tick += scale.step) {
       const major = !minor || tick % 500 === 0;
@@ -138,14 +138,16 @@
       });
     } else {
       const unit = (right - left) / data.length, bar = Math.min(38, unit * .65);
-      const bestIndex = data.findIndex(e => e.value === bestValue), bestX = left + unit * (bestIndex + .5);
-      const labelX = Math.max(left + 42, Math.min(right - 42, bestX));
-      svg += `<text class="pb-best-value" x="${labelX}" y="35" text-anchor="middle">${seconds(bestValue)}</text><path class="pb-best-guide" d="M${labelX},40 L${bestX},${top - 6} L${bestX},${y(bestValue)}"/>`;
+      const bestIndex = data.findIndex(e => e.value === bestValue);
+      if (bestIndex >= 0) {
+        const bestX = left + unit * (bestIndex + .5), labelX = Math.max(left + 42, Math.min(right - 42, bestX));
+        svg += `<text class="pb-best-value" x="${labelX}" y="35" text-anchor="middle">${seconds(bestValue)}</text><path class="pb-best-guide" d="M${labelX},40 L${bestX},${top - 6} L${bestX},${y(bestValue)}"/>`;
+      }
       data.forEach((e, i) => {
         const x = left + unit * (i + .5);
-        svg += `<rect class="${e.value === bestValue ? 'pb-fastest' : 'pb-bar'}" x="${x - bar/2}" y="${y(e.value)}" width="${bar}" height="${bottom-y(e.value)}"><title>Effort ${escape(e.index)} · ${escape(timeLabel(e.run))} · ${seconds(e.value)}</title></rect><text x="${x}" y="${bottom + 20}" text-anchor="middle">${escape(e.index)}</text>`;
+        svg += `<rect class="${e.value === bestValue ? 'pb-fastest' : 'pb-bar'}" x="${x - bar/2}" y="${y(e.value)}" width="${bar}" height="${bottom-y(e.value)}"><title>Run ${escape(e.index)} · ${escape(timeLabel(e.run))} · ${seconds(e.value)}</title></rect><text x="${x}" y="${bottom + 20}" text-anchor="middle">${escape(e.index)}</text>`;
       });
-      svg += `<text class="pb-axis-title" x="${(left+right)/2}" y="${height - 4}" text-anchor="middle">Effort</text>`;
+      svg += `<text class="pb-axis-title" x="${(left+right)/2}" y="${height - 4}" text-anchor="middle">Run</text>`;
     }
     $('chart').innerHTML = svg + '</svg>';
     $('chart').parentElement.scrollLeft = scroll;

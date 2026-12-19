@@ -41,7 +41,6 @@
 #results-app .pb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #results-app[data-scope="season"] .pb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 #results-app .pb-stat{padding:14px;background:var(--pb-panel);border:1px solid var(--pb-line);border-radius:10px;display:grid;gap:3px}
-#results-app .pb-stat.pb-best-stat{background:var(--pb-soft);border-color:var(--pb-green)}
 #results-app .pb-stat-label{font-size:13px;color:var(--pb-muted)}
 #results-app .pb-value{font-size:25px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 #results-app .pb-small{font-size:12px;color:var(--pb-muted)}
