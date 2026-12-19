@@ -3,3 +3,16 @@
 .discovery-choice{padding:18px;background:#f2faef;border:2px solid var(--green);border-radius:10px;margin:16px 0}.discovery-choice h3{font-size:21px;margin:0 0 8px}.discovery-choice .check{font-size:17px}#start{font-size:16px;padding:13px 18px}
 
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.field-error{display:block;color:#8d1515;font-weight:600;min-height:0}input[aria-invalid=true],select[aria-invalid=true]{border:2px solid #9b2020}.contact-title{margin-top:28px}small.muted{display:block}#reviewSummary dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:8px}#reviewSummary dd{margin:0;overflow-wrap:anywhere}@media(max-width:600px){.profile-grid{grid-template-columns:1fr}}
+main>p:first-child{margin:0 0 10px}main a{color:#264d72}
+#environmentNotice{margin:0 0 16px}
+#details fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+#details legend{font-size:20px;font-weight:700;padding:0 0 8px}
+.option{display:flex;align-items:flex-start;gap:12px;border:1px solid #d6dde2;border-radius:10px;padding:12px 14px;margin:0;cursor:pointer;font-weight:500}
+.option+.option{margin-top:8px}
+.option:has(:checked){background:#f2faef;border-color:#55a842}
+.option input{width:18px;height:18px;flex:none;margin:3px 0 0;accent-color:#337826}
+.option small{display:block;font-size:14px;color:#46515f;margin-top:3px}
+#namedFields{border-top:1px solid #d6dde2;padding-top:16px}
+#namedFields h2{margin-bottom:0}
+#details [hidden]{display:none}
+@media(max-width:600px){#details{padding:15px}.option{padding:10px;gap:9px}#reviewDetails{width:100%}input,select{min-width:0}}
