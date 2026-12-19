@@ -63,9 +63,15 @@ test('start hill chart minor grid is 0.10s and best label stays above every bar'
     const values=[...chart.querySelectorAll('text')].map(x=>x.textContent);assert.ok(values.some(x=>/^1\.50$/.test(x)));assert.match(chart.querySelector('.pb-best-value').textContent,/1.550 s/);
   }finally{a.dom.window.close();}
 });
-test('ineligible historical results stay accessible without chart, best or signed claims',async()=>{
-  const records=fixture().map(r=>({...r,validity:'UNASSESSED',ranking_eligible:false,date_uncertain:true}));const a=await boot({records});try{
-    assert.equal(a.d.querySelectorAll('#runs details').length,0);assert.equal(a.d.querySelectorAll('#chart rect').length,0);assert.equal(a.d.getElementById('recorded-history').hidden,false);assert.equal(a.d.querySelectorAll('#recorded-runs details').length,12);assert.equal(a.d.querySelectorAll('#recorded-runs .pb-delta').length,0);assert.equal(a.d.querySelectorAll('#recorded-runs .pb-best-row').length,0);
+test('published unassessed history fills daily and season views without developer assessment labels',async()=>{
+  const records=fixture().map(r=>({...r,validity:'UNASSESSED',ranking_eligible:false,date_uncertain:true}));const before=JSON.stringify(records),a=await boot({records});try{
+    assert.equal(a.d.querySelectorAll('#runs details').length,12);assert.equal(a.d.querySelectorAll('#chart rect').length,16);
+    assert.match(a.d.getElementById('stats').textContent,/28.000 s/);assert.match(a.d.getElementById('reference').textContent,/3-session avg/);
+    assert.ok(a.d.querySelector('#runs .pb-delta'));assert.equal(a.d.getElementById('recorded-history'),null);assert.doesNotMatch(a.d.body.textContent,/Unassessed|eligible/);
+    a.click('#show-all');assert.equal(a.d.querySelectorAll('#runs .pb-best-row').length,2);
+    a.click('[data-view="season"]');assert.equal(a.d.querySelectorAll('#chart circle').length,4);assert.equal(a.d.querySelectorAll('#runs details').length,12);assert.equal(a.d.querySelectorAll('#runs .pb-delta').length,0);
+    a.click('[data-mode="practice"]');assert.equal(a.d.querySelectorAll('#chart circle').length,1);assert.match(a.d.getElementById('chart-title').textContent,/Rhythm/);
+    assert.equal(JSON.stringify(records),before);
   }finally{a.dom.window.close();}
 });
 test('refresh retains date, baseline, expansion and details; privacy denial clears old results',async()=>{
@@ -94,6 +100,28 @@ test('initial date has the chosen metric, extra splits remain available and keyb
   const a=await boot({records});try{
     assert.match(a.d.getElementById('chart-title').textContent,/Oct 21/);
     const metric=a.d.querySelector('[data-metric="STRAIGHT1_ELAPSED"]');metric.focus();a.click('[data-metric="STRAIGHT1_ELAPSED"]');assert.equal(a.d.activeElement.dataset.metric,'STRAIGHT1_ELAPSED');
-    a.click('[data-mode="practice"]');assert.match(a.d.getElementById('recorded-runs').textContent+a.d.getElementById('runs').textContent,/First Loop to Loop 3/);
+    a.click('[data-mode="practice"]');assert.match(a.d.getElementById('runs').textContent,/First Loop to Loop 3/);
   }finally{a.dom.window.close();}
+});
+
+test('complete recent days render before older pages; season claims wait for the entire history',async()=>{
+  const original=fixture();const older=Array.from({length:105},(_,i)=>({...structuredClone(original[1]),id:`older-${i}`,occurred_at:'2026-04-01T18:00:00Z'}));
+  const records=[...original,...older];older[104].splits[0].milliseconds=27000;
+  let release;const pending=new Promise(resolve=>{release=resolve;});
+  const a=await boot({records,fetchHook:async url=>{const q=new URL(url,'https://results.example.test').searchParams;if(Number(q.get('offset'))>=100)await pending;}});
+  try{
+    assert.equal(a.d.getElementById('workspace').hidden,false);assert.equal(a.d.querySelectorAll('#chart rect').length,16);assert.equal(a.d.querySelectorAll('#runs details').length,12);
+    assert.match(a.d.getElementById('reference').textContent,/Loading comparison/);assert.equal(a.d.querySelector('[data-view="season"]').disabled,true);
+    assert.doesNotMatch(a.d.getElementById('all-sessions').textContent,/Apr 1/);assert.equal(a.d.querySelectorAll('#runs .pb-season-trend').length,0);
+    assert.doesNotMatch(a.d.getElementById('stats').textContent,/New season best|First season benchmark/);
+    release();await a.flush();assert.equal(a.d.querySelector('[data-view="season"]').disabled,false);
+    assert.match(a.d.getElementById('stats').textContent,/27.000 s/);assert.match(a.d.getElementById('all-sessions').textContent,/Apr 1/);
+    a.click('[data-view="season"]');assert.equal(a.d.querySelectorAll('#chart circle').length,5);assert.match(a.d.querySelector('#runs .pb-run-time').textContent,/27.000 s/);
+  }finally{release();a.dom.window.close();}
+});
+test('privacy denial on a later page clears the initial daily display',async()=>{
+  const original=fixture(),records=[...original,...Array.from({length:105},(_,i)=>({...structuredClone(original[1]),id:`older-${i}`,occurred_at:'2026-04-01T18:00:00Z'}))];
+  let release;const pending=new Promise(resolve=>{release=resolve;});
+  const a=await boot({records,fetchHook:async url=>{const q=new URL(url,'https://results.example.test').searchParams;if(Number(q.get('offset'))>=100){await pending;return {ok:false,status:403};}}});
+  try{assert.equal(a.d.getElementById('workspace').hidden,false);release();await a.flush();assert.equal(a.d.getElementById('workspace').hidden,true);assert.equal(a.d.getElementById('runs').textContent,'');assert.match(a.d.getElementById('status').textContent,/not available/);}finally{release();a.dom.window.close();}
 });
