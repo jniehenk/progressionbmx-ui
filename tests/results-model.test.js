@@ -146,3 +146,18 @@ test('short seasons use disjoint groups and distinguish missing, unchanged and s
   assert.equal(M.seasonImprovement(points([30000,30000,30000,30000,30000,30000])),0);
   assert.equal(M.seasonImprovement(points([30000,33000])),-10);
 });
+
+test('D2 rhythm drills contribute only measured section splits to no-gate sessions', () => {
+  const drill = run('2026-12-19', 38000, {anchor:'D2_1', start_mode:'SECTION_ONLY', classification:'RHYTHM'});
+  drill.splits.push({id:'LAST_STRAIGHT_SPLIT', milliseconds:8000});
+  assert.equal(M.modeOf(drill), 'practice');
+  assert.equal(M.modeOf({...drill,start_mode:'UNKNOWN'}), 'practice');
+  assert.equal(M.modeOf({...drill,start_mode:'GATE'}), null);
+  assert.equal(M.modeOf({...drill,classification:'OTHER'}), null);
+  assert.equal(M.duration(drill,'RHYTHM_SECTION_SPLIT'),5301);
+  assert.equal(M.duration(drill,'LAST_STRAIGHT_SPLIT'),8000);
+  for (const metric of ['START_30FT','STRAIGHT1_ELAPSED','HALF_TRACK_ELAPSED','FULL_LAP_ELAPSED','SECOND_HALF'])
+    assert.equal(M.duration(drill,metric),null);
+  assert.equal(M.duration({...drill,processing_status:'PROVISIONAL'},'RHYTHM_SECTION_SPLIT'),null);
+  assert.equal(M.duration({...drill,excluded:true},'RHYTHM_SECTION_SPLIT'),null);
+});

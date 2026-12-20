@@ -18,7 +18,9 @@
   const excludedStates = new Set(['INVALID', 'REJECTED', 'DISQUALIFIED', 'EXCLUDED', 'ANOMALOUS']);
   function modeOf(run) {
     if (run.anchor === 'GATE' && run.start_mode === 'GATE') return 'gate';
-    // Canonical inference truth: D1_1 is the elapsed-time anchor when gate timing is absent.
+    // A rhythm drill starts at D2_1 and has no elapsed first-half timing.
+    if (run.anchor === 'D2_1' && run.classification === 'RHYTHM' &&
+        ['SECTION_ONLY', 'UNKNOWN'].includes(run.start_mode)) return 'practice';
     // An UNKNOWN start label alone never establishes a no-gate timing anchor.
     if (run.anchor === 'D1_1' && ['ROLLING', 'UNKNOWN', 'SECTION_ONLY'].includes(run.start_mode)) return 'practice';
     return null;
@@ -30,6 +32,7 @@
   }
   function duration(run, metric) {
     if (!visible(run) || !modeOf(run)) return null;
+    if (run.anchor === 'D2_1' && !['RHYTHM_SECTION_SPLIT', 'LAST_STRAIGHT_SPLIT'].includes(metric)) return null;
     if (metric === 'START_30FT' && modeOf(run) !== 'gate') return null;
     if (['FULL_LAP_ELAPSED', 'SECOND_HALF'].includes(metric) && run.classification !== 'FULL_LAP') return null;
     if (metric === 'SECOND_HALF') {

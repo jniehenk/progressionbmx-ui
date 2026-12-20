@@ -18,7 +18,7 @@ The page follows all 100-row pages for this one public identity with three bound
 | Category | per-run `bike_category`, otherwise `profile.category` |
 | Track configuration | `track_configuration_id` if supplied, plus opaque `comparison_scope` |
 | Gate | `start_mode=GATE` and `anchor=GATE` |
-| No-gate timing | `anchor=D1_1` and `start_mode=ROLLING/UNKNOWN/SECTION_ONLY`; canonical inference truth explicitly defines D1_1 as the anchor without gate timing. UNKNOWN alone is not classified. This describes timing origin, not a claim about physical gate use. |
+| No-gate timing | `anchor=D1_1` and `start_mode=ROLLING/UNKNOWN/SECTION_ONLY`; canonical inference truth explicitly defines D1_1 as the anchor without gate timing. A RHYTHM drill anchored at D2_1 with SECTION_ONLY or UNKNOWN contributes only rhythm and last-straight splits. UNKNOWN alone is not classified. This describes timing origin, not a claim about physical gate use. |
 | Durations | Positive integer `splits[].milliseconds`, canonical split `id`; never parse rounded `seconds` |
 | Start Hill / First Straight | `START_30FT` / `STRAIGHT1_ELAPSED`; no substitution |
 | Half Lap | `HALF_TRACK_ELAPSED`; canonical field unchanged |

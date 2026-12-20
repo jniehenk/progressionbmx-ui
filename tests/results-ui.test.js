@@ -155,3 +155,15 @@ test('slower season shows a negative percentage and privacy denial removes it',a
     a.setStatus(403);a.click('#refresh');await a.flush();assert.equal(a.d.getElementById('season-improvement').hidden,true);assert.equal(a.d.getElementById('improvement-value').textContent,'');
   }finally{a.dom.window.close();}
 });
+
+test('No-gate tab charts D2-only practice and shows optional finish split', async () => {
+  const drill = {...fixture()[0],anchor:'D2_1',start_mode:'SECTION_ONLY',classification:'RHYTHM',
+    splits:[{id:'RHYTHM_SECTION_SPLIT',milliseconds:9360},{id:'LAST_STRAIGHT_SPLIT',milliseconds:10123}]};
+  const a=await boot({records:[drill]});
+  try {
+    a.click('[data-mode="practice"]');
+    assert.match(a.d.getElementById('chart').textContent,/9\.360/);
+    assert.match(a.d.getElementById('runs').textContent,/9\.360/);
+    assert.match(a.d.getElementById('runs').textContent,/10\.123/);
+  } finally {a.dom.window.close();}
+});
