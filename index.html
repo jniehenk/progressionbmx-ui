@@ -113,6 +113,9 @@
       border-radius: 7px;
     }
 
+    #demo-status { margin: 1.25rem auto 0; line-height: 1.5; }
+    #demo-status .contact-link { display: block; margin-top: .25rem; }
+
     .promo-link {
       display: block;
       margin: 2rem auto 0;
@@ -158,23 +161,80 @@
       <span class="track-action">View track results &rarr;</span>
     </a>
     <section class="track-tools" aria-label="Track tools">
-      <a class="track-link" href="https://monitor.progressionbmx.com/">
+      <a class="track-link" href="https://monitor.progressionbmx.com/" data-probe="style.css">
         <img src="/trackside-preview.png" alt="" width="360" height="640" />
         <strong>Trackside Monitor</strong>
         <span>Open demo &rarr;</span>
       </a>
-      <a class="track-link" href="https://coach.progressionbmx.com/">
+      <a class="track-link" href="https://coach.progressionbmx.com/" data-probe="coach.css">
         <img src="/coach-preview.png" alt="" width="360" height="640" />
         <strong>Coach Mode</strong>
         <span>Open demo &rarr;</span>
       </a>
     </section>
+    <p id="demo-status" role="status" hidden>
+      <span></span>
+      <a class="contact-link">Request the demo at info@progressionbmx.com</a>
+    </p>
     <a class="promo-link" href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry" aria-label="Email Progression BMX about bringing timing to your track">
       <img src="/progression-bmx-banner-TO.png" alt="Same chips. More insights. Bring advanced timing and rider analytics to your home track. Have your T.O. contact us!" />
     </a>
     <a class="contact-link" href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry">info@progressionbmx.com</a>
   </div>
 
+  <script>
+    // Both demos serve their own uncached CSS while BMXDemo is running.
+    // A non-matching media query keeps those styles off the homepage.
+    function demoAvailable(link) {
+      return new Promise(resolve => {
+        const probe = document.createElement('link');
+        const finish = available => {
+          clearTimeout(timer);
+          probe.onload = probe.onerror = null;
+          probe.remove();
+          resolve(available);
+        };
+        const timer = setTimeout(() => finish(false), 6000);
+        probe.rel = 'stylesheet';
+        probe.media = 'not all';
+        probe.href = new URL(link.dataset.probe, link.href);
+        probe.onload = () => finish(true);
+        probe.onerror = () => finish(false);
+        document.head.append(probe);
+      });
+    }
+
+    const notice = document.getElementById('demo-status');
+    const requestLink = notice.querySelector('a');
+    let selection = 0;
+    for (const link of document.querySelectorAll('[data-probe]')) {
+      link.addEventListener('click', async event => {
+        event.preventDefault();
+        const current = ++selection;
+        const name = link.querySelector('strong').textContent;
+        const label = link.querySelector('span');
+        notice.hidden = true;
+        document.querySelectorAll('[data-probe] span').forEach(item => {
+          item.textContent = item === label ? 'Checking...' : 'Open demo \u2192';
+        });
+        const online = await demoAvailable(link);
+        if (current !== selection) return;
+        label.textContent = 'Open demo \u2192';
+        if (online) {
+          location.assign(link.href);
+          return;
+        }
+        const subject = 'Please turn on the ' + name + ' demo';
+        const body = 'Hi Progression BMX,\r\n\r\nCould you please turn on the ' + name +
+          ' demo and let me know when it is available?\r\n\r\nThank you!';
+        requestLink.href = 'mailto:info@progressionbmx.com?subject=' +
+          encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        notice.querySelector('span').textContent = 'The ' + name + ' demo is unavailable right now.';
+        notice.hidden = false;
+        location.assign(requestLink.href);
+      });
+    }
+  </script>
 </body>
 </html>
 
