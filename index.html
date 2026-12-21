@@ -67,7 +67,7 @@
       transition: border-color 150ms ease, box-shadow 150ms ease;
     }
 
-    .track-link:hover {
+    a.track-link:hover {
       border-color: #66c24f;
       box-shadow: 0 0 0 3px #66c24f;
     }
@@ -86,6 +86,32 @@
 
     .track-name { font-size: 1.2rem; }
     .track-action { font-size: 0.95rem; color: #334155; }
+
+    .track-tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: min(100%, 312px);
+      margin: 1rem auto 0;
+    }
+
+    .track-tools .track-link {
+      padding: 12px 4px;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      justify-content: space-between;
+    }
+
+    .track-tools span { color: #475569; font-size: 0.8rem; }
+
+    .track-tools img {
+      width: min(100%, 105px);
+      height: auto;
+      aspect-ratio: 5 / 6;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 7px;
+    }
 
     .promo-link {
       display: block;
@@ -131,6 +157,18 @@
       <strong class="track-name">Moses Lake BMX</strong>
       <span class="track-action">View track results &rarr;</span>
     </a>
+    <section class="track-tools" aria-label="Track tools">
+      <div class="track-link">
+        <img src="/trackside-preview.png" alt="" width="360" height="640" />
+        <strong>Trackside Monitor</strong>
+        <span>Coming soon</span>
+      </div>
+      <div class="track-link">
+        <img src="/coach-preview.png" alt="" width="360" height="640" />
+        <strong>Coach Mode</strong>
+        <span>Coming soon</span>
+      </div>
+    </section>
     <a class="promo-link" href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry" aria-label="Email Progression BMX about bringing timing to your track">
       <img src="/progression-bmx-banner-TO.png" alt="Same chips. More insights. Bring advanced timing and rider analytics to your home track. Have your T.O. contact us!" />
     </a>
