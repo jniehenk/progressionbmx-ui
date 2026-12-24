@@ -5,184 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Progression BMX Timing</title>
 
-  <style>
-    :root {
-      --bg: #0b1624;
-      --text-primary: #ffffff;
-      --text-secondary: #9fb2c8;
-      --accent: #6bbf59;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #12233a, var(--bg));
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem 0;
-    }
-
-    .container {
-      text-align: center;
-      padding: 2rem;
-      max-width: 720px;
-    }
-
-   .logo {
-  display: block;
-  max-width: 720px;
-  width: 100%;
-  height: auto;
-  margin: 0 auto 2.5rem auto;
-    }
-
-    .tracks-title {
-      margin: 0 0 1.25rem;
-      color: var(--text-secondary);
-      font-size: 1rem;
-      font-weight: 500;
-    }
-
-    .track-link {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.6rem;
-      width: min(100%, 300px);
-      margin: 0 auto;
-      padding: 1.5rem;
-      border: 1px solid #43546b;
-      border-radius: 20px;
-      background: #ffffff;
-      color: #111820;
-      text-decoration: none;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
-    }
-
-    a.track-link:hover {
-      border-color: #66c24f;
-      box-shadow: 0 0 0 3px #66c24f;
-    }
-
-    .track-link:focus-visible {
-      outline: 3px solid #66c24f;
-      outline-offset: 5px;
-    }
-
-    .track-badge {
-      display: block;
-      width: 100%;
-      max-width: 210px;
-      height: auto;
-    }
-
-    .track-name { font-size: 1.2rem; }
-    .track-action { font-size: 0.95rem; color: #334155; }
-
-    .track-tools {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      width: min(100%, 312px);
-      margin: 1rem auto 0;
-    }
-
-    .track-tools .track-link {
-      padding: 12px 4px;
-      border-radius: 14px;
-      font-size: 0.875rem;
-      justify-content: space-between;
-    }
-
-    .track-tools span { color: #475569; font-size: 0.8rem; }
-
-    .track-tools img {
-      width: min(100%, 105px);
-      height: auto;
-      aspect-ratio: 5 / 6;
-      object-fit: cover;
-      object-position: top;
-      border-radius: 7px;
-    }
-
-    #access-status { margin: 1.25rem auto 0; line-height: 1.5; }
-    #access-status .contact-link { display: block; margin-top: .25rem; }
-
-    .promo-link {
-      display: block;
-      margin: 2rem auto 0;
-      border-radius: 12px;
-      overflow: hidden;
-      transition: box-shadow 150ms ease;
-    }
-    .promo-link:hover, .promo-link:focus-visible {
-      box-shadow: 0 0 0 3px #66c24f;
-    }
-    .promo-link img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .contact-link {
-      display: inline-block;
-      margin: 1.25rem auto 0;
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      overflow-wrap: anywhere;
-    }
-    .contact-link:hover, .contact-link:focus-visible {
-      color: var(--accent);
-    }
-  </style>
+  <link rel="stylesheet" href="home.css" />
 </head>
 <body>
-
-  <div class="container">
-    <img
-      src="/wide logo .png"
-      alt="Progression BMX Timing"
-      class="logo"
-    />
-
-    <h1 class="tracks-title">Find your track</h1>
-    <a class="track-link" href="/MLBMX.html" aria-label="Moses Lake BMX — view track results">
-      <img src="/moses-lake-bmx-badge.png" alt="Moses Lake BMX" class="track-badge" width="1332" height="1600" />
-      <strong class="track-name">Moses Lake BMX</strong>
-      <span class="track-action">View track results &rarr;</span>
-    </a>
-    <section class="track-tools" aria-label="Track tools">
-      <a class="track-link" href="https://monitor.progressionbmx.com/" data-probe="style.css">
-        <img src="/trackside-preview.png" alt="" width="360" height="640" />
-        <strong>Trackside Monitor</strong>
-        <span>Open controls &rarr;</span>
+  <main>
+    <img class="logo" src="wide logo .png" width="1185" height="488" alt="Progression BMX Timing" />
+    <h1>Find your track</h1>
+    <nav class="directory" aria-label="Track results">
+      <a class="card track" href="/MLBMX.html">
+        <img src="moses-lake-bmx-badge.png" width="60" height="72" alt="" />
+        <div><strong>Moses Lake BMX</strong><span>View track results &rarr;</span></div>
       </a>
-      <a class="track-link" href="https://coach.progressionbmx.com/" data-probe="coach.css">
-        <img src="/coach-preview.png" alt="" width="360" height="640" />
-        <strong>Coach Mode</strong>
-        <span>Open controls &rarr;</span>
+      <a class="card join" href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry">
+        <b aria-hidden="true">+</b>
+        <div><strong>Add your track today</strong><span>Email Progression BMX &nearr;</span></div>
       </a>
-    </section>
+    </nav>
+
+    <h2>Explore Progression BMX</h2>
+    <nav class="tools" aria-label="Demos and timing map">
+      <a class="card" href="how-it-works.html">
+        <img src="timing-map.png" alt="" />
+        <div><strong>How does it work?</strong><span>View map &rarr;</span></div>
+      </a>
+      <a class="card" href="https://monitor.progressionbmx.com/" data-probe="style.css">
+        <img src="trackside-preview.png" alt="" />
+        <div><strong>Trackside Monitor</strong><span>Open demo &rarr;</span></div>
+      </a>
+      <a class="card" href="https://coach.progressionbmx.com/" data-probe="coach.css">
+        <img src="coach-preview.png" alt="" />
+        <div><strong>Coach Mode</strong><span>Open demo &rarr;</span></div>
+      </a>
+    </nav>
     <p id="access-status" role="status" hidden>
       <span></span>
       <a class="contact-link">Request access at info@progressionbmx.com</a>
     </p>
+  </main>
+  <footer>
     <a class="promo-link" href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry" aria-label="Email Progression BMX about bringing timing to your track">
-      <img src="/progression-bmx-banner-TO.png" alt="Same chips. More insights. Bring advanced timing and rider analytics to your home track. Have your T.O. contact us!" />
+      <img src="progression-bmx-banner-TO.png" alt="Same chips. More insights. Bring advanced timing and rider analytics to your home track. Have your T.O. contact us!" />
     </a>
     <a class="contact-link" href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry">info@progressionbmx.com</a>
-  </div>
+  </footer>
 
   <script>
+    if (location.protocol === 'file:') document.querySelector('.track').href = 'https://progressionbmx.com/MLBMX.html';
+
     // The coach service checks the timing server before serving uncached CSS.
     // A non-matching media query keeps those styles off the homepage.
     function controlsAvailable(link) {
@@ -215,11 +84,11 @@
         const label = link.querySelector('span');
         notice.hidden = true;
         document.querySelectorAll('[data-probe] span').forEach(item => {
-          item.textContent = item === label ? 'Checking...' : 'Open controls \u2192';
+          item.textContent = item === label ? 'Checking...' : 'Open demo \u2192';
         });
         const online = await controlsAvailable(link);
         if (current !== selection) return;
-        label.textContent = 'Open controls \u2192';
+        label.textContent = 'Open demo \u2192';
         if (online) {
           location.assign(link.href);
           return;
@@ -237,7 +106,3 @@
   </script>
 </body>
 </html>
-
-
-
-
