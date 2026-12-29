@@ -90,4 +90,9 @@
 #simple-runs b{display:inline-block;color:var(--pb-green);font-size:13px}
 #simple-runs span+span{font-size:14px;color:var(--pb-muted)}
 #workspace{grid-template-columns:minmax(0,1fr)}
-#latest-time .pb-pedals{border-top:1px solid var(--pb-line);margin-top:12px;padding-top:12px;line-height:1.35}
+#results-app #latest-time:has(.pb-pedals){padding-bottom:6px}
+#results-app .pb-pedals{display:block;width:100%;margin-top:8px;padding:6px 0;border:0;border-top:1px solid var(--pb-line);border-radius:0;background:transparent}
+.pb-pedals i{display:inline-block;border:1.5px solid;border-radius:50%;width:18px;font:bold 14px/15px Georgia,serif;color:var(--pb-green);margin-left:3px}
+#pedal-info{width:min(330px,90vw);margin:auto;padding:20px;border-radius:16px;background:var(--pb-panel);color:var(--pb-text);border:1px solid var(--pb-line);box-shadow:0 10px 40px #0003}
+#pedal-info::backdrop{background:#08142366}
+#pedal-info button{width:100%}

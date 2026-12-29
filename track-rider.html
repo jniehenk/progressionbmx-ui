@@ -27,6 +27,11 @@
         <div id="simple-runs"></div>
         <button type="button" id="simple-more" aria-controls="simple-runs" hidden></button>
       </section>
+        <div id="pedal-info" popover="auto" role="dialog" aria-labelledby="pedal-heading">
+          <h2 id="pedal-heading">Estimated missed pedals</h2>
+          <p id="pedal-detail"></p>
+          <button type="button" popovertarget="pedal-info" popovertargetaction="hide" autofocus>Close</button>
+        </div>
       <div id="advanced-results" hidden>
       <div class="pb-mode" role="group" aria-label="Riding mode"><button type="button" data-mode="gate" aria-pressed="true">Gate sessions</button><button type="button" data-mode="practice" aria-pressed="false">No-gate practice</button></div>
       <div class="pb-context"><label>Season<select id="season"></select></label><label id="setup-label" hidden>Riding setup<select id="setup"></select></label></div>

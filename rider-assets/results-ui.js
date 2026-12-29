@@ -65,14 +65,14 @@
       const comparable = rows.filter(e => e.run.chip_id === latest.run.chip_id &&
         e.run.capture_session_id === latest.run.capture_session_id);
       const best = comparable.reduce((min, e) => Math.min(min, e.value), latest.value);
-      if (latest.value > best) {
+      if (comparable.length > 1) {
         const n = M.missedPedals(latest.value, best, latest.run.rollout_inches);
-        pedals = '<div class="pb-pedals">Estimated missed pedals: <b>' + n +
-          '</b><br><small>Based on the gap to your fastest comparable lap (' + seconds(best) + ')</small></div>';
-      } else if (comparable.length > 1) {
-        pedals = '<div class="pb-pedals">Fastest lap · 0 estimated missed pedals</div>';
+        pedals = '<button type="button" class="pb-pedals" popovertarget="pedal-info">Estimated missed pedals: <b>' +
+          n + '</b> <i aria-hidden="true">i</i></button>';
+        $('pedal-detail').textContent = 'Based on the gap to your fastest comparable lap (' + seconds(best) + ').';
       }
     }
+    if (!pedals) $('pedal-detail').textContent = '';
     const hero = latest ?
       '<span>Latest ' + escape(metricLabel(session.metric)) + ' · Run ' + escape(latest.index) +
       '</span><strong>' + seconds(latest.value) + '</strong>' + change + pedals : 'No times recorded for this session.';
@@ -158,6 +158,7 @@
     $('workspace').hidden = false;
     $('advanced-results').hidden = !advanced;
     $('my-times').hidden = advanced;
+    if (advanced) $('pedal-info').hidePopover?.();
     document.querySelectorAll('[data-layout]').forEach(el =>
       el.setAttribute('aria-pressed', String((el.dataset.layout === 'advanced') === advanced)));
     if (!advanced) {
@@ -361,6 +362,8 @@
       // Clear stale public history on any failed refresh, including privacy changes.
       payload = null; runs = []; summary = null; $('workspace').hidden = true; $('runs').replaceChildren(); $('chart').replaceChildren();
       $('quick-time').hidden = true; $('quick-time').replaceChildren();
+      $('pedal-info').hidePopover?.();
+      $('pedal-detail').textContent = '';
       sessions = [];
       for (const id of ['simple-day','simple-title','simple-runs','simple-more','latest-time','stats','periods','metrics','reference','list-context','chart-context','season','setup','improvement-value']) $(id).replaceChildren();
       $('season-improvement').hidden = true;

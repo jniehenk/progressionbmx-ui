@@ -204,6 +204,9 @@ test('My Times estimates pedals against the fastest lap, including hidden runs',
   const a=await boot({query:'profile=fixture-rider',records:fixture().filter(r=>r.anchor==='GATE')});
   try{
     assert.match(a.d.querySelector('#latest-time').textContent,/Estimated missed pedals: 7/);
+    assert.doesNotMatch(a.d.querySelector('#latest-time').textContent,/Based on/);
+    assert.equal(a.d.querySelector('.pb-pedals').getAttribute('popovertarget'),'pedal-info');
+    assert.match(a.d.querySelector('#pedal-detail').textContent,/28.000 s/);
     const m=a.w.PBMXResults;
     assert.equal(m.missedPedals(42000,40000,55),6);
     assert.equal(m.missedPedals(57000,55000,55),6);
