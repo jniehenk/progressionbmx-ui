@@ -208,9 +208,9 @@
     }
     throw new Error('HISTORY_CHANGED');
   }
-  function validatePage(page, offset) {
+  function validatePage(page, offset, limit = 100) {
     if (!page || !Array.isArray(page.runs) || !Number.isSafeInteger(page.total) || page.total < 0 ||
-        page.offset !== offset || page.limit !== 100 || page.runs.length !== Math.min(100, Math.max(0, page.total - offset)) ||
+        page.offset !== offset || page.limit !== limit || page.runs.length !== Math.min(limit, Math.max(0, page.total - offset)) ||
         page.runs.some(r => typeof r.id !== 'string' || !r.id || !Array.isArray(r.splits))) throw new Error('INCOMPLETE_HISTORY');
   }
   return { METRICS, MODES, modeOf, visible, duration, dayAt, seasonOf, normalize, scoped, entries,

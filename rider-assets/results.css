@@ -81,9 +81,9 @@
 #advanced-results{display:grid;gap:18px;min-width:0}
 #my-times{width:100%;max-width:540px;margin:auto;display:grid;gap:14px;min-width:0}
 #simple-day,#simple-more{width:100%;min-width:0}
-#latest-time{background:var(--pb-soft);border-radius:16px;padding:20px;text-align:center}
+#quick-time,#latest-time{background:var(--pb-soft);border-radius:16px;padding:20px;text-align:center}
 #latest-time span{font-weight:bold}
-#latest-time strong{display:block;font-size:clamp(34px,10vw,52px);letter-spacing:-.04em;line-height:1.35}
+#quick-time strong,#latest-time strong{display:block;font-size:clamp(34px,10vw,52px);letter-spacing:-.04em;line-height:1.35}
 #simple-runs{background:var(--pb-panel);border-radius:12px;padding:0 12px;font-variant-numeric:tabular-nums}
 #simple-runs div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 0}
 #simple-runs div+div{border-top:1px solid var(--pb-line)}

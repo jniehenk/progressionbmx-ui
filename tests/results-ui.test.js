@@ -22,8 +22,8 @@ async function boot({records=fixture(),query='profile=fixture-rider&layout=advan
     const q=new URL(url,w.location).searchParams;
     if(q.get('resource')==='health')return {ok:true,json:async()=>({track:{id:'test-track',name:'Fixture Track',time_zone:'America/Los_Angeles',season_start_month:1}})};
     if(delayed)await delayed;
-    const offset=Number(q.get('offset'));
-    return {ok:status===200,status,json:async()=>({profile:{id:'fixture-rider',name:'Fixture Rider'},chip_identity:'TEST123',total:records.length,offset,limit:100,runs:structuredClone(records.slice(offset,offset+100))})};
+    const offset=Number(q.get('offset')),limit=Number(q.get('limit'));
+    return {ok:status===200,status,json:async()=>({profile:{id:'fixture-rider',name:'Fixture Rider'},chip_identity:'TEST123',total:records.length,offset,limit,runs:structuredClone(records.slice(offset,offset+limit))})};
   };
   w.fetch=response;w.eval(model);w.eval(ui);for(let i=0;i<8;i++)await tick();
   return {dom,w,d:w.document,records,setStatus:value=>{status=value;},setDelay:value=>{delayed=value;},scheduled,
@@ -210,4 +210,28 @@ test('My Times estimates pedals against the fastest lap, including hidden runs',
     assert.equal(m.missedPedals(62000,60000),5);
     assert.equal(m.missedPedals(42000,40000,66),5);
   }finally{a.w.close();}
+});
+test('My Times shows the newest lap before a long riding day completes without premature estimates',async()=>{
+  let release;const pending=new Promise(resolve=>{release=resolve;});
+  const a=await boot({query:'profile=fixture-rider',records:fixture().filter(r=>r.anchor==='GATE'),
+    fetchHook:async url=>{if(url.includes('limit=100'))await pending;}});
+  try{
+    assert.match(a.d.querySelector('#quick-time').textContent,/30.195 s/);
+    assert.equal(a.d.querySelector('.pb-pedals'),null);
+    release();await a.flush();
+    assert.equal(a.d.querySelector('#quick-time').hidden,true);
+    assert.match(a.d.querySelector('#latest-time').textContent,/Estimated missed pedals: 7/);
+  }finally{release();a.w.close();}
+});
+test('a complete practice day opens while older history is pending',async()=>{
+  let release;const pending=new Promise(resolve=>{release=resolve;});
+  const records=fixture();
+  records[0].occurred_at='2026-10-22T18:00:00Z';
+  const a=await boot({query:'profile=fixture-rider',records,fetchHook:async url=>{if(url.includes('limit=100'))await pending;}});
+  try{
+    assert.match(a.d.querySelector('#latest-time').textContent,/Rhythm/);
+    assert.equal(a.d.querySelector('#my-times').hidden,false);
+    release();await a.flush();
+    assert.match(a.d.querySelector('#latest-time').textContent,/Rhythm/);
+  }finally{release();a.w.close();}
 });

@@ -70,7 +70,7 @@
         pedals = '<div class="pb-pedals">Estimated missed pedals: <b>' + n +
           '</b><br><small>Based on the gap to your fastest comparable lap (' + seconds(best) + ')</small></div>';
       } else if (comparable.length > 1) {
-        pedals = '<div class="pb-pedals">Fastest lap � 0 estimated missed pedals</div>';
+        pedals = '<div class="pb-pedals">Fastest lap · 0 estimated missed pedals</div>';
       }
     }
     const hero = latest ?
@@ -153,6 +153,8 @@
     $('track-context').textContent = [track.name || track.id, advanced && state.season && `${state.season} season`, state.mode === 'gate' ? 'Gate sessions' : 'No-gate practice'].filter(Boolean).join(' · ');
     document.querySelectorAll('[data-mode]').forEach(el => { if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(el.dataset.mode === state.mode)); });
     const today = M.dayAt(new Date().toISOString(), track.time_zone);
+    $('quick-time').hidden = true;
+    $('quick-time').replaceChildren();
     $('workspace').hidden = false;
     $('advanced-results').hidden = !advanced;
     $('my-times').hidden = advanced;
@@ -298,8 +300,25 @@
     const normalized = M.normalize(first, health.track), boundary = normalized[0]?.day;
     if (!boundary) return;
     const recent = normalized.filter(r => r.day > boundary);
-    if (!recent.some(r => r.mode === state.mode && (!state.day || r.day === state.day) &&
-      (!state.season || r.season === state.season) && M.duration(r, state.metric) !== null)) return;
+    if (advanced) {
+      if (!recent.some(r => r.mode === state.mode && (!state.day || r.day === state.day) &&
+        (!state.season || r.season === state.season) && M.duration(r, state.metric) !== null)) return;
+    } else {
+      const latest = normalized.findLast(r => r.day && r.mode && (!state.day || state.day === r.day) &&
+        (!params.has('mode') || r.mode === state.mode) && (!state.season || r.season === state.season) &&
+        M.MODES[r.mode].some(id => M.duration(r, id) !== null));
+      if (!latest) return;
+      if (latest.day === boundary) {
+        // Wait for a complete day before numbering runs or estimating missed pedals.
+        const metric = M.MODES[latest.mode].find(id => M.duration(latest, id) !== null);
+        const label = latest.mode === 'practice' && metric === 'FULL_LAP_ELAPSED' ? 'Timed Lap' : M.METRICS[metric];
+        $('rider-name').textContent = chip ? 'Chip ' + (first.chip_identity || chip) : first.profile?.name || 'Rider results';
+        $('quick-time').innerHTML = 'Latest ' + escape(label) + ' · ' + escape(dateLabel(latest.day)) +
+          '<strong>' + seconds(M.duration(latest, metric)) + '</strong>';
+        $('quick-time').hidden = false;
+        return;
+      }
+    }
     track = health.track; runs = recent; payload = { ...first, runs: recent, complete: false };
     $('rider-name').textContent = chip ? `Chip ${first.chip_identity || chip}` : first.profile?.name || 'Rider results';
     render();
@@ -313,11 +332,22 @@
       if ((!chip && !/^[a-z0-9-]{1,80}$/.test(profile || '')) || (chip && profile)) throw new Error('NOT_AVAILABLE');
       const full = force || Date.now() - lastFull > 60000;
       const healthRequest = get('resource=health', signal);
-      const [health, next] = await Promise.all([healthRequest, M.loadHistory((offset, pageSignal) => {
-        const query = new URLSearchParams({ resource: chip ? 'chip-results' : 'runs', limit: '100', offset: String(offset), [chip ? 'chip' : 'profile']: chip || profile });
+      const fetchRuns = (offset, pageSignal, limit = 100) => {
+        const query = new URLSearchParams({ resource: chip ? 'chip-results' : 'runs', limit: String(limit), offset: String(offset), [chip ? 'chip' : 'profile']: chip || profile });
         return get(query, pageSignal);
-      }, { signal, previous: payload, full, onProgress: (count, total) => {
-        if (token === requestId && !signal.aborted && !payload?.complete) $('status').textContent = `Loading your season… ${count} of ${total} times`;
+      };
+      let smallHistory;
+      if (!advanced && !payload && !state.day && !state.season) {
+        const [info, preview] = await Promise.all([healthRequest, fetchRuns(0, signal, 12)]);
+        if (token !== requestId || signal.aborted) return;
+        M.validatePage(preview, 0, 12);
+        if (preview.total <= 12) smallHistory = { ...preview, limit: 100 };
+        else showRecentDay(preview, info, token);
+      }
+      const [health, next] = await Promise.all([healthRequest, M.loadHistory(smallHistory ? async () => smallHistory : fetchRuns,
+        { signal, previous: payload, full, onProgress: (count, total) => {
+        if (token === requestId && !signal.aborted && !payload?.complete) $('status').textContent = !advanced && (payload || !$('quick-time').hidden)
+          ? 'Loading older times…' : `Loading your season… ${count} of ${total} times`;
       }, onFirstPage: async first => showRecentDay(first, await healthRequest, token) })]);
       if (token !== requestId) return;
       if (!health.track?.time_zone || !health.track?.season_start_month) throw new Error('TRACK_CONFIG');
@@ -330,6 +360,7 @@
       controller.abort();
       // Clear stale public history on any failed refresh, including privacy changes.
       payload = null; runs = []; summary = null; $('workspace').hidden = true; $('runs').replaceChildren(); $('chart').replaceChildren();
+      $('quick-time').hidden = true; $('quick-time').replaceChildren();
       sessions = [];
       for (const id of ['simple-day','simple-title','simple-runs','simple-more','latest-time','stats','periods','metrics','reference','list-context','chart-context','season','setup','improvement-value']) $(id).replaceChildren();
       $('season-improvement').hidden = true;
