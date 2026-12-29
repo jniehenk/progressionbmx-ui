@@ -23,15 +23,22 @@
   let advanced = params.get('layout') === 'advanced' || state.view === 'season';
   let sessions = [], simpleAll = false;
   function sessionList() {
-    const seen = new Set(), result = [];
+    const seen = new Map(), result = [];
     for (let i = runs.length - 1; i >= 0; i--) {
       const run = runs[i], { day, mode, season, context } = run;
       const key = JSON.stringify([day, mode, context]);
-      if (!day || !mode || seen.has(key)) continue;
+      if (!day || !mode) continue;
+      const fullLap = M.duration(run, 'FULL_LAP_ELAPSED') != null;
+      if (seen.has(key)) {
+        if (fullLap) seen.get(key).metric = 'FULL_LAP_ELAPSED';
+        continue;
+      }
       const metric = M.MODES[mode].find(id => M.duration(run, id) != null);
       if (!metric) continue;
-      seen.add(key);
-      result.push({ day, mode, season, context, metric, time: timeLabel(run) });
+      const session = { day, mode, season, context, time: timeLabel(run),
+        metric: mode === 'gate' || fullLap ? 'FULL_LAP_ELAPSED' : metric };
+      seen.set(key, session);
+      result.push(session);
     }
     return result;
   }
@@ -61,21 +68,33 @@
     const change = !previous ? 'First recorded time for this session' : !diff ? 'Same time as the previous run' :
       seconds(Math.abs(diff)) + (diff < 0 ? ' faster' : ' slower') + ' than run ' + escape(previous.index);
     let pedals = '';
-    if (previous && session.metric === 'FULL_LAP_ELAPSED') {
-      const comparable = rows.filter(e => e.run.chip_id === latest.run.chip_id &&
+    $('pedal-detail').textContent = '';
+    if (latest) {
+      // Keep the latest split visible while estimating only from completed laps.
+      const showingLap = session.metric === 'FULL_LAP_ELAPSED';
+      const laps = showingLap ? rows : M.summarize(runs, {
+        ...state, view: 'day', metric: 'FULL_LAP_ELAPSED', showAll: true
+      }).rows;
+      const comparable = laps.filter(e => e.run.chip_id === latest.run.chip_id &&
         e.run.capture_session_id === latest.run.capture_session_id);
-      const best = comparable.reduce((min, e) => Math.min(min, e.value), latest.value);
       if (comparable.length > 1) {
-        const n = M.missedPedals(latest.value, best, latest.run.rollout_inches);
-        pedals = '<button type="button" class="pb-pedals" popovertarget="pedal-info">Estimated missed pedals: <b>' +
-          n + '</b> <i aria-hidden="true">i</i></button>';
+        const lap = comparable[0];
+        const best = comparable.reduce((min, e) => Math.min(min, e.value), lap.value);
+        const n = M.missedPedals(lap.value, best, lap.run.rollout_inches);
+        const reference = showingLap ? '' : 'Last full lap (' + seconds(lap.value) + ') · ';
+        pedals = '<button type="button" class="pb-pedals" popovertarget="pedal-info">' +
+          reference + 'Estimated missed pedals: <b>' + n + '</b> <i aria-hidden="true">i</i></button>';
         $('pedal-detail').textContent = 'Based on the gap to your fastest comparable lap (' + seconds(best) + ').';
+      } else {
+        pedals = '<small class="pb-pedal-wait">' + (comparable.length ?
+          'Complete one more comparable full lap for a pedal estimate.' :
+          'Pedal estimates need two comparable full laps.') + '</small>';
       }
     }
-    if (!pedals) $('pedal-detail').textContent = '';
     const hero = latest ?
       '<span>Latest ' + escape(metricLabel(session.metric)) + ' · Run ' + escape(latest.index) +
-      '</span><strong>' + seconds(latest.value) + '</strong>' + change + pedals : 'No times recorded for this session.';
+      '</span><strong>' + seconds(latest.value) + '</strong>' + change + pedals :
+      session?.mode === 'gate' ? 'No full laps yet. See Advanced Results for split times.' : 'No times recorded for this session.';
     if ($('latest-time').innerHTML !== hero) $('latest-time').innerHTML = hero;
     $('simple-title').textContent = rows.length ? (state.day === today ? 'Today’s runs' : 'Session runs') + ' · ' + rows.length : '';
     const visible = simpleAll ? rows : rows.slice(0,3);

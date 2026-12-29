@@ -238,3 +238,19 @@ test('a complete practice day opens while older history is pending',async()=>{
     assert.match(a.d.querySelector('#latest-time').textContent,/Rhythm/);
   }finally{release();a.w.close();}
 });
+test('My Times keeps the latest full lap and its estimate after a partial gate run',async()=>{
+  const records=fixture().filter(r=>r.anchor==='GATE');
+  const last=records.find(r=>r.occurred_at.includes('10-21T18:15'));
+  last.classification='HALF_TRACK';
+  const a=await boot({query:'profile=fixture-rider',records});
+  try{
+    assert.match(a.d.querySelector('#latest-time').textContent,/Latest Full Lap .*30.182 s/);
+    assert.match(a.d.querySelector('.pb-pedals').textContent,/Estimated missed pedals: 7/);
+  }finally{a.w.close();}
+  for(const r of records)r.classification='HALF_TRACK';
+  const b=await boot({query:'profile=fixture-rider',records});
+  try{
+    assert.equal(b.d.querySelector('.pb-pedals'),null);
+    assert.match(b.d.querySelector('#latest-time').textContent,/No full laps yet.*Advanced Results/);
+  }finally{b.w.close();}
+});

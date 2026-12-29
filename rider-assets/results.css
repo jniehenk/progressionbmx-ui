@@ -96,3 +96,4 @@
 #pedal-info{width:min(330px,90vw);margin:auto;padding:20px;border-radius:16px;background:var(--pb-panel);color:var(--pb-text);border:1px solid var(--pb-line);box-shadow:0 10px 40px #0003}
 #pedal-info::backdrop{background:#08142366}
 #pedal-info button{width:100%}
+.pb-pedal-wait{display:block;margin-top:10px;line-height:1.4}
