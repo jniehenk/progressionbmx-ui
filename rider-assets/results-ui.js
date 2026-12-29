@@ -20,13 +20,80 @@
   function options(id, items, selected) {
     $(id).innerHTML = items.map(item => `<option value="${escape(item.value)}"${item.value === selected ? ' selected' : ''}>${escape(item.label)}</option>`).join('');
   }
+  let advanced = params.get('layout') === 'advanced' || state.view === 'season';
+  let sessions = [], simpleAll = false;
+  function sessionList() {
+    const seen = new Set(), result = [];
+    for (let i = runs.length - 1; i >= 0; i--) {
+      const run = runs[i], { day, mode, season, context } = run;
+      const key = JSON.stringify([day, mode, context]);
+      if (!day || !mode || seen.has(key)) continue;
+      const metric = M.MODES[mode].find(id => M.duration(run, id) != null);
+      if (!metric) continue;
+      seen.add(key);
+      result.push({ day, mode, season, context, metric, time: timeLabel(run) });
+    }
+    return result;
+  }
+  function selectSession(session) {
+    const { day, mode, season, context, metric } = session;
+    Object.assign(state, { day, mode, season, context, metric, view: 'day', showAll: false });
+    simpleAll = false;
+  }
+  function renderSimple(today) {
+    const index = sessions.findIndex(s => s.day === state.day && s.mode === state.mode && s.context === state.context);
+    const session = sessions[index];
+    const counts = new Map();
+    for (const s of sessions) {
+      const key = s.day + s.mode;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    const choices = sessions.map((s, i) => ({
+      value: String(i), label: (s.day === today ? 'Today' : dateLabel(s.day) + ', ' + s.day.slice(0,4)) +
+        (s.mode === 'gate' ? ' · Gate' : ' · No gate') +
+        (counts.get(s.day + s.mode) > 1 ? ' · ' + s.time : '')
+    }));
+    if (!session) choices.unshift({ value: '-1', label: state.day ? dateLabel(state.day) : 'No sessions' });
+    options('simple-day', choices, String(index));
+    const data = session && M.summarize(runs, { ...state, view: 'day', metric: session.metric, showAll: true });
+    const rows = data?.rows || [], [latest, previous] = rows;
+    const diff = previous && latest.value - previous.value;
+    const change = !previous ? 'First recorded time for this session' : !diff ? 'Same time as the previous run' :
+      seconds(Math.abs(diff)) + (diff < 0 ? ' faster' : ' slower') + ' than run ' + escape(previous.index);
+    let pedals = '';
+    if (previous && session.metric === 'FULL_LAP_ELAPSED') {
+      const comparable = rows.filter(e => e.run.chip_id === latest.run.chip_id &&
+        e.run.capture_session_id === latest.run.capture_session_id);
+      const best = comparable.reduce((min, e) => Math.min(min, e.value), latest.value);
+      if (latest.value > best) {
+        const n = M.missedPedals(latest.value, best, latest.run.rollout_inches);
+        pedals = '<div class="pb-pedals">Estimated missed pedals: <b>' + n +
+          '</b><br><small>Based on the gap to your fastest comparable lap (' + seconds(best) + ')</small></div>';
+      } else if (comparable.length > 1) {
+        pedals = '<div class="pb-pedals">Fastest lap � 0 estimated missed pedals</div>';
+      }
+    }
+    const hero = latest ?
+      '<span>Latest ' + escape(metricLabel(session.metric)) + ' · Run ' + escape(latest.index) +
+      '</span><strong>' + seconds(latest.value) + '</strong>' + change + pedals : 'No times recorded for this session.';
+    if ($('latest-time').innerHTML !== hero) $('latest-time').innerHTML = hero;
+    $('simple-title').textContent = rows.length ? (state.day === today ? 'Today’s runs' : 'Session runs') + ' · ' + rows.length : '';
+    const visible = simpleAll ? rows : rows.slice(0,3);
+    $('simple-runs').innerHTML = visible.map(e =>
+      '<div><span>Run ' + escape(e.index) + (rows.length > 1 && e.value === data.dayBest.value ? ' <b>Fastest</b>' : '') +
+      '</span><span>' + escape(timeLabel(e.run)) + '</span><strong>' + seconds(e.value) + '</strong></div>').join('');
+    $('simple-more').hidden = rows.length <= 3;
+    $('simple-more').setAttribute('aria-expanded', String(simpleAll));
+    $('simple-more').textContent = simpleAll ? 'Show fewer runs' : 'Show all ' + rows.length + ' runs' +
+      (rows.length && !visible.some(e => e.value === data.dayBest.value) ? ' · Fastest ' + seconds(data.dayBest.value) : '');
+  }
   function reconcile() {
     const modes = runs.filter(r => r.mode === state.mode && r.day);
     const seasons = [...new Set(modes.map(r => r.season))].sort().reverse();
     if (!seasons.includes(state.season)) state.season = seasons[0] || null;
     const within = modes.filter(r => r.season === state.season);
     const contexts = [...new Set(within.slice().reverse().map(r => r.context))];
-    if (!contexts.includes(state.context)) state.context = contexts[0] || null;
+    if (!contexts.includes(state.context)) state.context = within.findLast(r => r.day === state.day)?.context || contexts[0] || null;
     options('season', seasons.map(value => ({ value, label: track.season_start_month === 1 ? `${value} season` : `${value}–${Number(value)+1} season` })), state.season);
     const setupItems = contexts.map((value, i) => {
       const entries = within.filter(r => r.context === value);
@@ -72,12 +139,29 @@
   function render() {
     const focus = document.activeElement, focusId = focus?.id, focusData = focus?.dataset ? { ...focus.dataset } : {};
     expandedIds = new Set([...document.querySelectorAll('details[data-run-id][open]')].map(el => el.dataset.runId));
+    if (!advanced) {
+      sessions = sessionList();
+      if (!state.context && sessions.length) {
+        const preferred = sessions.find(s => (!state.day || s.day === state.day) &&
+          (!state.season || s.season === state.season) && (!params.has('mode') || s.mode === state.mode));
+        selectSession(preferred || sessions.find(s => s.day === state.day) || sessions[0]);
+      }
+    }
     reconcile();
     const season = state.view === 'season', s = summary, dates = s.navigationDates;
     $('results-app').dataset.mode = state.mode; $('results-app').dataset.scope = state.view;
-    $('track-context').textContent = [track.name || track.id, state.season && `${state.season} season`, state.mode === 'gate' ? 'Gate sessions' : 'No-gate practice'].filter(Boolean).join(' · ');
+    $('track-context').textContent = [track.name || track.id, advanced && state.season && `${state.season} season`, state.mode === 'gate' ? 'Gate sessions' : 'No-gate practice'].filter(Boolean).join(' · ');
     document.querySelectorAll('[data-mode]').forEach(el => { if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(el.dataset.mode === state.mode)); });
     const today = M.dayAt(new Date().toISOString(), track.time_zone);
+    $('workspace').hidden = false;
+    $('advanced-results').hidden = !advanced;
+    $('my-times').hidden = advanced;
+    document.querySelectorAll('[data-layout]').forEach(el =>
+      el.setAttribute('aria-pressed', String((el.dataset.layout === 'advanced') === advanced)));
+    if (!advanced) {
+      renderSimple(today);
+      return;
+    }
     $('periods').innerHTML = button('Season', 'view', 'season', season) + dates.slice(0, 3).map((day, i) => button(`${i === 0 ? 'Latest · ' : ''}${day === today ? 'Today' : dateLabel(day)}`, 'day', day, !season && state.day === day)).join('') +
       `<select id="all-sessions" aria-label="All sessions"><option value="">All sessions</option>${dates.map(day => `<option value="${day}"${!season && state.day === day && !dates.slice(0,3).includes(day) ? ' selected' : ''}>${escape(dateLabel(day))}</option>`).join('')}</select>`;
     // Never present a partial history as a complete season or use it for season comparisons.
@@ -100,7 +184,6 @@
     $('season-improvement').hidden = false;
     $('season-improvement').className = `pb-improvement pb-${roundedImprovement == null || roundedImprovement === 0 ? 'neutral' : roundedImprovement > 0 ? 'faster' : 'slower'}`;
     $('improvement-value').textContent = roundedImprovement == null ? '—' : `${roundedImprovement > 0 ? '+' : roundedImprovement < 0 ? '−' : ''}${Math.abs(roundedImprovement).toFixed(1)}%`;
-    $('workspace').hidden = false;
     renderChart();
     const latest = s.progress.at(-1), current = season ? latest : s.dayBest;
     $('stats').innerHTML = stat(season ? 'Latest session best' : 'Day best', seconds(current?.value), `${!season ? recordNote(current) : ''}<span class="pb-small">${current ? `${escape(dateLabel(current.day))} · ${escape(timeLabel(current.run))}` : 'No times yet'}</span>`) +
@@ -172,11 +255,20 @@
     render();
     const url = new URL(location.href);
     for (const key of ['mode','view','metric','season','date']) { const value = key === 'date' ? state.day : state[key]; if (value) url.searchParams.set(key, value); else url.searchParams.delete(key); }
+    url.searchParams.set('layout', advanced ? 'advanced' : 'simple');
     history.replaceState(null, '', url.pathname + url.search);
   }
   $('results-app').addEventListener('click', event => {
     const el = event.target.closest('button, a[data-day]'); if (!el || el.disabled) return;
-    if (el.dataset.mode) navigate({ mode: el.dataset.mode, metric: M.MODES[el.dataset.mode][0], day: null, context: null });
+    if (el.dataset.layout) {
+      if (advanced === (el.dataset.layout === 'advanced')) return;
+      advanced = !advanced;
+      simpleAll = false;
+      navigate({ view: 'day' }, false);
+    } else if (el.id === 'simple-more') {
+      simpleAll = !simpleAll;
+      render();
+    } else if (el.dataset.mode) navigate({ mode: el.dataset.mode, metric: M.MODES[el.dataset.mode][0], day: null, context: null });
     else if (el.dataset.metric) navigate({ metric: el.dataset.metric });
     else if (el.dataset.day) { event.preventDefault(); navigate({ day: el.dataset.day, view: 'day' }); }
     else if (el.dataset.view) navigate({ view: el.dataset.view }, false);
@@ -186,7 +278,10 @@
   });
   $('results-app').addEventListener('change', event => {
     const el = event.target;
-    if (el.id === 'all-sessions' && el.value) navigate({ day: el.value, view: 'day' });
+    if (el.id === 'simple-day' && sessions[el.value]) {
+      selectSession(sessions[el.value]);
+      navigate({});
+    } else if (el.id === 'all-sessions' && el.value) navigate({ day: el.value, view: 'day' });
     else if (el.id === 'season') navigate({ season: el.value, context: null, day: null });
     else if (el.id === 'setup') navigate({ context: el.value, day: null });
   });
@@ -235,7 +330,8 @@
       controller.abort();
       // Clear stale public history on any failed refresh, including privacy changes.
       payload = null; runs = []; summary = null; $('workspace').hidden = true; $('runs').replaceChildren(); $('chart').replaceChildren();
-      for (const id of ['stats','periods','metrics','reference','list-context','chart-context','season','setup','improvement-value']) $(id).replaceChildren();
+      sessions = [];
+      for (const id of ['simple-day','simple-title','simple-runs','simple-more','latest-time','stats','periods','metrics','reference','list-context','chart-context','season','setup','improvement-value']) $(id).replaceChildren();
       $('season-improvement').hidden = true;
       $('rider-name').textContent = 'Rider results'; $('track-context').textContent = '';
       $('status').textContent = ({NOT_AVAILABLE:'These results are not available.', TRACK_CONFIG:'Track session settings are not available yet.', HISTORY_LIMIT:'The full history needs a track update before it can be displayed.', HISTORY_CHANGED:'Results changed while loading. Please refresh.', INCOMPLETE_HISTORY:'The complete history could not be loaded. Please refresh.'})[error.message] || 'The track is temporarily unavailable. Please refresh.';
@@ -245,6 +341,6 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); controller?.abort(); ++requestId; } else refresh(true); });
   window.addEventListener('pagehide', () => { controller?.abort(); clearTimeout(timer); });
-  window.addEventListener('resize', () => { cancelAnimationFrame(chartFrame); chartFrame = requestAnimationFrame(() => { if (summary) renderChart(); }); });
+  window.addEventListener('resize', () => { cancelAnimationFrame(chartFrame); chartFrame = requestAnimationFrame(() => { if (advanced && summary) renderChart(); }); });
   refresh(true);
 })();

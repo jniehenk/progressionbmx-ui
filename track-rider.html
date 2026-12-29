@@ -15,6 +15,18 @@
     <div class="pb-heading"><div><h1 id="rider-name">Rider results</h1><p id="track-context" class="pb-muted"></p></div><button type="button" id="refresh">↻ Refresh</button></div>
     <p id="status" class="pb-status" role="status" aria-live="polite">Loading your sessions…</p>
     <div id="workspace" hidden>
+      <div class="pb-mode" role="group" aria-label="Results view">
+        <button type="button" data-layout="simple">My Times</button>
+        <button type="button" data-layout="advanced">Advanced Results</button>
+      </div>
+      <section id="my-times" hidden>
+        <select id="simple-day" aria-label="Riding day and session"></select>
+        <div id="latest-time" aria-live="polite"></div>
+        <h2 id="simple-title"></h2>
+        <div id="simple-runs"></div>
+        <button type="button" id="simple-more" aria-controls="simple-runs" hidden></button>
+      </section>
+      <div id="advanced-results" hidden>
       <div class="pb-mode" role="group" aria-label="Riding mode"><button type="button" data-mode="gate" aria-pressed="true">Gate sessions</button><button type="button" data-mode="practice" aria-pressed="false">No-gate practice</button></div>
       <div class="pb-context"><label>Season<select id="season"></select></label><label id="setup-label" hidden>Riding setup<select id="setup"></select></label></div>
       <nav class="pb-periods" id="periods" aria-label="Season or recent session"></nav>
@@ -31,6 +43,7 @@
         <div id="runs" class="pb-runs"></div>
         <button type="button" id="show-all" class="pb-show-all" aria-controls="runs" aria-expanded="false" hidden></button>
       </section>
+    </div>
     </div>
     <noscript>Enable JavaScript to view rider results.</noscript>
   </main>

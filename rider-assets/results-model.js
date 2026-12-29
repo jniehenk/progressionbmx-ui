@@ -155,6 +155,12 @@
     return { list, dates, day, dayEntries, rows, dayBest, previousBest, seasonBest, progress,
       reference: baseline(list, day, selection.comparison), priorRecord: baseline(list, day, 'season') };
   }
+  // Pedal Estimator defaults: pedals per lap and active pedaling seconds.
+  function missedPedals(value, best, rollout) {
+    const [count, active] = best <= 40000 ? [60, 20] : best <= 55000 ? [75, 27] : [96, 40];
+    const inches = Number.isFinite(rollout) && rollout > 0 ? rollout : 55;
+    return Math.round((value - best) * (count * 55 / inches) / (1000 * active));
+  }
   function chartScale(values, metric) {
     if (!values.length) return null;
     const lowValue = Math.min(...values), highValue = Math.max(...values), span = highValue - lowValue;
@@ -208,5 +214,5 @@
         page.runs.some(r => typeof r.id !== 'string' || !r.id || !Array.isArray(r.splits))) throw new Error('INCOMPLETE_HISTORY');
   }
   return { METRICS, MODES, modeOf, visible, duration, dayAt, seasonOf, normalize, scoped, entries,
-    fastest, baseline, difference, seasonTrend, seasonImprovement, summarize, chartScale, loadHistory, validatePage, signature };
+    fastest, baseline, difference, seasonTrend, seasonImprovement, summarize, missedPedals, chartScale, loadHistory, validatePage, signature };
 });

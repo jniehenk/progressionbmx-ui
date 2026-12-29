@@ -12,7 +12,7 @@ function fixture(){
   records.push({...structuredClone(records.at(-1)),id:'practice',anchor:'D1_1',start_mode:'ROLLING',classification:'RHYTHM_ONLY'});
   return records.reverse();
 }
-async function boot({records=fixture(),query='profile=fixture-rider',fetchHook}={}){
+async function boot({records=fixture(),query='profile=fixture-rider&layout=advanced',fetchHook}={}){
   const dom=new JSDOM(html,{url:`https://results.example.test/track-rider.html?${query}`,runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window;let status=200,delayed=null,scheduled=[];
   w.AbortController=global.AbortController;w.AbortSignal=global.AbortSignal;w.CSS={escape:s=>s};
@@ -91,7 +91,7 @@ test('rapid navigation during refresh keeps the newest UI selection',async()=>{
   }finally{a.dom.window.close();}
 });
 test('chip route uses chip identity and never asserts profile ownership',async()=>{
-  const a=await boot({query:'chip=TEST123'});try{assert.equal(a.d.getElementById('rider-name').textContent,'Chip TEST123');assert.equal(a.d.getElementById('workspace').hidden,false);}finally{a.dom.window.close();}
+  const a=await boot({query:'chip=TEST123&layout=advanced'});try{assert.equal(a.d.getElementById('rider-name').textContent,'Chip TEST123');assert.equal(a.d.getElementById('workspace').hidden,false);}finally{a.dom.window.close();}
 });
 test('source HTML escapes API-controlled identity and IDs',async()=>{
   const records=fixture();records[0].id='x"><img src=x onerror=alert(1)>';
@@ -166,4 +166,48 @@ test('No-gate tab charts D2-only practice and shows optional finish split', asyn
     assert.match(a.d.getElementById('runs').textContent,/9\.360/);
     assert.match(a.d.getElementById('runs').textContent,/10\.123/);
   } finally {a.dom.window.close();}
+});
+test('My Times defaults to recent runs and shares the selected day both ways',async()=>{
+  const a=await boot({query:'profile=fixture-rider',records:fixture().filter(r=>r.anchor==='GATE')});
+  try{
+    const el=id=>a.d.getElementById(id);
+    assert.equal(el('my-times').hidden,false);
+    assert.equal(el('advanced-results').hidden,true);
+    assert.equal(el('simple-runs').children.length,3);
+    assert.match(el('simple-more').textContent,/Fastest 28.000 s/);
+    assert.match(el('latest-time').textContent,/0.013 s slower/);
+    a.click('#simple-more');
+    assert.equal(el('simple-runs').children.length,16);
+    el('simple-day').selectedIndex=3;
+    el('simple-day').dispatchEvent(new a.w.Event('change',{bubbles:true}));
+    a.click('[data-layout="advanced"]');
+    assert.equal(el('advanced-results').hidden,false);
+    assert.equal(el('all-sessions').value,'2026-10-07');
+    a.click('[data-day="2026-10-10"]');
+    a.click('[data-layout="simple"]');
+    assert.match(el('simple-day').selectedOptions[0].textContent,/Oct 10/);
+    a.click('#refresh');await a.flush();
+    assert.match(el('simple-day').selectedOptions[0].textContent,/Oct 10/);
+    a.click('[data-layout="advanced"]');
+    assert.equal(a.d.querySelector('[data-day="2026-10-10"]').getAttribute('aria-pressed'),'true');
+  }finally{a.w.close();}
+});
+test('chip link opens practice in My Times and clears it on access loss',async()=>{
+  const a=await boot({query:'chip=TEST123',records:fixture().filter(r=>r.id==='practice')});
+  try{
+    assert.match(a.d.querySelector('#latest-time').textContent,/Rhythm/);
+    a.setStatus(403);a.click('#refresh');await a.flush();
+    assert.equal(a.d.querySelector('#my-times').textContent.trim(),'');
+  }finally{a.w.close();}
+});
+test('My Times estimates pedals against the fastest lap, including hidden runs',async()=>{
+  const a=await boot({query:'profile=fixture-rider',records:fixture().filter(r=>r.anchor==='GATE')});
+  try{
+    assert.match(a.d.querySelector('#latest-time').textContent,/Estimated missed pedals: 7/);
+    const m=a.w.PBMXResults;
+    assert.equal(m.missedPedals(42000,40000,55),6);
+    assert.equal(m.missedPedals(57000,55000,55),6);
+    assert.equal(m.missedPedals(62000,60000),5);
+    assert.equal(m.missedPedals(42000,40000,66),5);
+  }finally{a.w.close();}
 });
