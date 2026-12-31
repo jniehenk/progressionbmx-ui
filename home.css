@@ -21,7 +21,7 @@ h1, h2 {
 h2 { margin-top: 30px; }
 h1::after, h2::after { content: ""; height: 1px; background: #324862; flex: 1; }
 a { color: #9fea73; text-underline-offset: 4px; }
-a:focus-visible { outline: 3px solid #9fea73; outline-offset: 4px; }
+a:focus-visible, #copy-track-email:focus-visible, #track-contact:focus-visible { outline: 3px solid #9fea73; outline-offset: 4px; }
 nav { display: grid; gap: 14px; }
 .directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 .tools { grid-template-columns: repeat(3, 1fr); }
@@ -68,7 +68,20 @@ footer {
   text-align: center;
 }
 .promo-link { display: block; max-width: 720px; margin: 0 auto 16px; border-radius: 12px; overflow: hidden; }
-footer .contact-link { color: #bfcede; }
+#track-contact { scroll-margin-top: 16px; }
+#track-contact h2 { display: block; }
+#track-contact h2::after { content: none; }
+#copy-track-email {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid #82bf77;
+  border-radius: 6px;
+  background: #23493c;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#track-email-status:not(:empty) { margin-top: 8px; }
 .map { max-width: 1150px; padding-top: 24px; }
 .map h1 { margin-top: 24px; font-size: 1.65rem; }
 .map p { max-width: 78ch; color: #d5e3f0; }
