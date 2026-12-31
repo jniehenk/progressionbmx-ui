@@ -21,7 +21,7 @@ h1, h2 {
 h2 { margin-top: 30px; }
 h1::after, h2::after { content: ""; height: 1px; background: #324862; flex: 1; }
 a { color: #9fea73; text-underline-offset: 4px; }
-a:focus-visible, #copy-track-email:focus-visible, #track-contact:focus-visible { outline: 3px solid #9fea73; outline-offset: 4px; }
+a:focus-visible, button:focus-visible { outline: 3px solid #9fea73; outline-offset: 4px; }
 nav { display: grid; gap: 14px; }
 .directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 .tools { grid-template-columns: repeat(3, 1fr); }
@@ -41,7 +41,8 @@ nav { display: grid; gap: 14px; }
 .track { background: white; color: #112338; }
 .track span { color: #285d26; }
 .directory strong { font-size: 1.16rem; }
-.join { border: 1px dashed #82bf77; background: #142f32; }
+.join { border: 1px dashed #82bf77; background: #142f32; font: inherit; text-align: left; }
+.join .join-label { margin-top: 0; color: inherit; font-size: inherit; }
 .join b {
   display: grid;
   place-items: center;
@@ -67,12 +68,32 @@ footer {
   padding-top: 28px;
   text-align: center;
 }
-.promo-link { display: block; max-width: 720px; margin: 0 auto 16px; border-radius: 12px; overflow: hidden; }
-#track-contact { scroll-margin-top: 16px; }
-#track-contact h2 { display: block; }
-#track-contact h2::after { content: none; }
-#copy-track-email {
-  margin-right: 12px;
+.promo-link {
+  display: block;
+  max-width: min(100%, 720px);
+  margin: 0 auto 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+[data-track-contact] { cursor: pointer; }
+[data-track-contact][hidden] { display: none; }
+.track-email-address { color: #bfcede; }
+.track-contact-dialog {
+  max-width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid #39526c;
+  border-radius: 14px;
+  background: #172b40;
+  color: #f8fbff;
+  text-align: left;
+}
+.track-contact-dialog::backdrop { background: rgb(9 20 33 / 80%); }
+.track-contact-dialog h2 { display: block; margin: 0; }
+.track-contact-dialog h2::after { content: none; }
+.track-contact-dialog input { display: block; width: 100%; margin: 12px 0; padding: 8px; font: inherit; }
+.track-contact-dialog button, .inquiry {
   padding: 6px 12px;
   border: 1px solid #82bf77;
   border-radius: 6px;
@@ -81,7 +102,7 @@ footer {
   font: inherit;
   cursor: pointer;
 }
-#track-email-status:not(:empty) { margin-top: 8px; }
+.track-contact-dialog [role="status"]:not(:empty) { margin-top: 8px; }
 .map { max-width: 1150px; padding-top: 24px; }
 .map h1 { margin-top: 24px; font-size: 1.65rem; }
 .map p { max-width: 78ch; color: #d5e3f0; }

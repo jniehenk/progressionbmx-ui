@@ -6,6 +6,7 @@
   <title>Progression BMX Timing</title>
 
   <link rel="stylesheet" href="home.css" />
+  <script src="track-contact.js" defer></script>
 </head>
 <body>
   <main>
@@ -16,10 +17,10 @@
         <img src="moses-lake-bmx-badge.png" width="60" height="72" alt="" />
         <div><strong>Moses Lake BMX</strong><span>View track results &rarr;</span></div>
       </a>
-      <a class="card join" href="#track-contact">
+      <button class="card join" type="button" data-track-contact aria-haspopup="dialog" hidden>
         <b aria-hidden="true">+</b>
-        <div><strong>Add your track today</strong><span>Email Progression BMX &nearr;</span></div>
-      </a>
+        <span class="join-label"><strong>Add your track today</strong><span>Contact Progression BMX</span></span>
+      </button>
     </nav>
 
     <h2>Explore Progression BMX</h2>
@@ -43,34 +44,13 @@
     </p>
   </main>
   <footer>
-    <a class="promo-link" href="#track-contact" aria-label="Email Progression BMX about bringing timing to your track">
+    <button class="promo-link" type="button" data-track-contact aria-haspopup="dialog" aria-label="Contact Progression BMX about bringing timing to your track" hidden>
       <img src="progression-bmx-banner-TO.png" alt="Same chips. More insights. Bring advanced timing and rider analytics to your home track. Have your T.O. contact us!" />
-    </a>
-    <section id="track-contact" aria-labelledby="track-contact-heading" tabindex="-1">
-      <h2 id="track-contact-heading">Bring Progression BMX to your track</h2>
-      <p>Email <strong id="track-email">info@progressionbmx.com</strong> to get started.</p>
-      <button id="copy-track-email" type="button" hidden>Copy email address</button>
-      <a href="mailto:info@progressionbmx.com?subject=Progression%20BMX%20-%20Track%20Inquiry">Open email app</a>
-      <div id="track-email-status" role="status"></div>
-    </section>
+    </button>
+    <p class="track-email-address">info@progressionbmx.com</p>
   </footer>
 
   <script>
-    const copyTrackEmail = document.getElementById('copy-track-email');
-    if (navigator.clipboard) {
-      copyTrackEmail.hidden = false;
-      copyTrackEmail.addEventListener('click', async () => {
-        const address = document.getElementById('track-email').textContent;
-        const status = document.getElementById('track-email-status');
-        try {
-          await navigator.clipboard.writeText(address);
-          status.textContent = 'Email address copied.';
-        } catch {
-          status.textContent = 'Select and copy the email address above.';
-        }
-      });
-    }
-
     if (location.protocol === 'file:') document.querySelector('.track').href = 'https://progressionbmx.com/MLBMX.html';
 
     // The coach service checks the timing server before serving uncached CSS.
