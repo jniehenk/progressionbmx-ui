@@ -1,46 +1,212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>For Tracks | Progression BMX</title>
-<style>
-:root{--navy:#091421;--deep:#0e1d2c;--panel:#172b40;--line:#324862;--white:#f8fbff;--muted:#b7c9da;--green:#9fea73;--solid:#6bbf59;--ink:#102337}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--navy);color:var(--white);font:16px/1.6 "Segoe UI",Arial,sans-serif}a{color:var(--green);text-underline-offset:4px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}img{display:block;max-width:100%;height:auto}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(2.75rem,5.7vw,5.7rem);max-width:12ch;font-weight:800}h2{font-size:clamp(2rem,3.7vw,3.45rem);font-weight:800;max-width:24ch}h3{font-size:1.25rem;letter-spacing:-.02em}p{color:var(--muted)}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.head{background:#0b1826f5;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}.nav{min-height:84px;display:flex;gap:25px;align-items:center;justify-content:space-between}.brand img{width:215px;border-radius:8px}.navlinks{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.navlinks a{color:var(--white);font-weight:600;text-decoration:none;font-size:.94rem}.navlinks a:hover{color:var(--green)}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--green);color:#102218!important;border:1px solid var(--green);padding:13px 20px;border-radius:7px;font-weight:750;font:inherit;font-weight:750;cursor:pointer;line-height:1.25;min-height:45px}.btn:hover{background:#b8f693}.btn.alt{background:transparent;color:var(--white)!important;border-color:#66839a}.btn.alt:hover{border-color:var(--green)}.hero{padding:74px 0 36px;background:radial-gradient(ellipse at 75% 0%,#1b3953 0%,#102237 45%,#091421 85%)}.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:45px;align-items:center}.eyebrow{font-size:.77rem;text-transform:uppercase;letter-spacing:.15em;font-weight:750;color:var(--green);margin-bottom:16px}.hero h1 span,.accent{color:var(--green)}.hero .lede{font-size:1.18rem;max-width:55ch;margin:21px 0 25px}.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.hero-visual{border:1px solid #39526c;box-shadow:0 16px 65px #0005;border-radius:16px;overflow:hidden;background:#0a1726}.hero-visual img{width:100%}.trust{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:.9rem}.trust img{width:38px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stat{padding:19px 20px;text-align:center}.stat+.stat{border-left:1px solid var(--line)}.stat strong{color:var(--green);font-size:2.3rem;line-height:1.1;display:block;letter-spacing:-.05em}.stat span{color:var(--muted);font-weight:600;font-size:.9rem;display:block;line-height:1.55;margin-top:7px}.hero .lede{margin-top:0}.hero h1{max-width:13ch}.hero-grid{align-items:center}.stats{align-items:stretch}.stat{display:flex;flex-direction:column;justify-content:flex-start}.section{padding:72px 0;border-bottom:1px solid var(--line)}.section.altbg{background:var(--deep)}.heading{display:flex;align-items:end;justify-content:space-between;gap:34px;margin-bottom:28px}.heading p{max-width:52ch}.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:25px;overflow:hidden}.card p{margin-top:10px}.symbol{display:grid;place-items:center;width:43px;height:43px;border-radius:10px;background:#25483b;color:var(--green);font-size:1.4rem;font-weight:800;margin-bottom:20px}.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.feature{padding:26px;background:linear-gradient(140deg,#1c3545,#132438);border:1px solid var(--line);border-radius:14px}.feature p{margin-top:14px}.story{font-size:1.2rem;color:var(--white);border-left:3px solid var(--green);padding-left:20px;margin:20px 0}.checks{list-style:none;padding:0;display:grid;gap:10px}.checks li{display:flex;gap:10px}.checks li:before{content:"✓";color:var(--green);font-weight:800}.screenshot{background:#081421;border:1px solid #415a71;border-radius:10px;overflow:hidden;width:100%;object-fit:contain}.shot{margin:0}.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:10px}.map{margin:26px 0 0;border:1px solid var(--line);background:#0a1522;border-radius:14px;overflow:hidden}.map img{width:100%}.map figcaption{padding:14px 20px;color:var(--muted);font-size:.9rem}.config{display:grid;grid-template-columns:1fr 1fr;gap:14px}.config strong{display:block;color:var(--green);font-size:.95rem;margin-bottom:6px}.config p{font-size:.94rem}.compat{margin-top:18px;background:#193b35;border:1px solid #3d7658;border-radius:10px;padding:18px 20px;display:flex;align-items:center;gap:14px}.compat p{color:#dcf3e4}.demos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px}.demo{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.demo figure{margin:0;background:#0b1826;padding:12px;display:grid;place-items:center;min-height:220px}.demo figure img{max-height:260px;object-fit:contain}.demo .body{padding:20px;display:flex;flex-direction:column;flex:1}.demo p{margin:10px 0 20px}.demo a{margin-top:auto;font-weight:700}.badge-img{width:96px!important}.price-head{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}.plan{padding:26px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.plan.premium{border-color:var(--green);background:linear-gradient(130deg,#23463c,#162b40)}.plan .price{font-size:3rem;line-height:1.05;letter-spacing:-.05em;font-weight:800;margin:14px 0 3px;color:var(--white)}.plan .price small{font-size:1rem;letter-spacing:0;color:var(--muted)}.plan .intro{color:var(--green);font-size:1.12rem;font-weight:700;margin:10px 0}.matrix{border:1px solid var(--line);border-radius:12px;overflow:auto}.matrix table{border-collapse:collapse;width:100%;min-width:420px;font-size:.93rem}.matrix th,.matrix td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:center}.matrix th:first-child,.matrix td:first-child{text-align:left}.matrix th{background:#1d364b}.matrix tr:last-child td{border-bottom:0}.matrix td:not(:first-child){width:18%}.yes{color:var(--green);font-weight:800}.fine{font-size:.87rem;margin-top:16px}.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}.faq details{border-bottom:1px solid var(--line);padding:17px 0}.faq summary{font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::after{content:"+";color:var(--green);font-size:1.25rem;line-height:1.2}.faq details[open] summary::after{content:"−"}.faq details p{margin-top:12px;font-size:.94rem}.contact{background:radial-gradient(ellipse at 0 0,#23463c,#0e1d2c 60%)}.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:45px;align-items:start}.contact-grid p{margin-top:16px}.contact form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:25px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}label{font-weight:650;font-size:.89rem}input,select,textarea{width:100%;border:1px solid #66839a;background:#0c1c2c;border-radius:6px;color:var(--white);font:inherit;padding:10px 12px}textarea{resize:vertical;min-height:94px}.form-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}.form-note{font-size:.82rem;margin-top:12px!important}.status{font-size:.9rem;color:var(--green)}footer{padding:30px 0;color:var(--muted)}.footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.footer img{width:160px;border-radius:7px}
-@media(max-width:900px){.nav{gap:12px}.navlinks{gap:14px}.navlinks a:not(.btn){font-size:.83rem}.hero-grid,.split,.contact-grid{grid-template-columns:1fr}.hero-grid{gap:24px}.hero-visual{max-width:680px}.benefits{grid-template-columns:repeat(2,1fr)}.heading{display:block}.heading p{margin-top:15px}.demos{grid-template-columns:1fr 1fr}.faq{grid-template-columns:1fr}.contact-grid{gap:25px}.section{padding:52px 0}}@media(max-width:620px){html{scroll-padding-top:20px}.head{position:static}.nav{flex-wrap:wrap;padding:12px 0;min-height:0}.brand img{width:175px}.navlinks a:not(.btn){display:none}.navlinks a.rider{display:inline}.navlinks{gap:8px}.navlinks .btn{font-size:.82rem;padding:10px}.wrap{width:calc(100% - 30px)}.hero{padding:40px 0 24px}.hero h1{font-size:clamp(2.5rem,10vw,3.5rem)}.stats{margin-top:24px}.stat{padding:14px 5px}.stat strong{font-size:1.65rem}.stat span{font-size:.73rem}.benefits,.config,.price-head,.demos,.fields{grid-template-columns:1fr}.card,.plan{padding:20px}.section{padding:40px 0}.demo figure{min-height:0}.contact form{padding:17px}.compat{align-items:start}.hero .lede{font-size:1.05rem}.field.full{grid-column:auto}.matrix th,.matrix td{padding:10px 8px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.head,.hero,.section:not(#pricing),footer,.printbtn{display:none}body,#pricing,.plan,.matrix th{background:white!important;color:black!important}#pricing{border:0}.wrap{width:100%}h2,h3,.plan .price,.plan .intro,p,.yes,.fine{color:black!important}.matrix{overflow:visible}.matrix table{min-width:0}.plan,.matrix,.matrix td,.matrix th{border-color:#aaa}.price-head{break-inside:avoid}}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>For Track Operators | Progression BMX</title>
+  <link rel="stylesheet" href="tracks.css">
+</head>
 <body>
-<header class="head"><div class="wrap nav"><a class="brand" href="index.html" aria-label="Progression BMX home"><img src="wide%20logo%20.png" alt="Progression BMX Timing — Built for Growth, Not Just Speed" width="1185" height="488"></a><nav class="navlinks" aria-label="Main navigation"><a class="rider" href="/MLBMX.html">Rider Results</a><a href="#features">Features</a><a href="#equipment">How It Works</a><a href="#pricing">Track Plans</a><a class="btn" href="#contact">Request a Demo</a></nav></div></header>
-<main>
-<section class="hero" id="home"><div class="wrap"><div class="hero-grid"><div><div class="eyebrow">For track operators</div><h1>Built for growth. <span>Not just speed.</span></h1></div><div><p class="lede">Unlimited riders, unlimited events, one flat annual track fee. Turn your existing MYLAPS equipment into a 24/7 automatic timing and rider registration system — no Race Manager integration, no Sqorz required, no track credits or tokens, and no per-rider or per-event track fees. Give every rider a reason to keep coming back.</p><div class="actions"><a class="btn" href="#contact">Request a Demo →</a><a class="btn alt" href="#features">Explore Features</a></div><p class="trust"><img src="moses-lake-bmx-badge.png" alt="">Developed at Moses Lake BMX, Washington</p></div></div><div class="stats"><div class="stat"><strong>24/7</strong><span>Automatic timing<br>Automatic registration<br>No Race Manager<br>No Sqorz required</span></div><div class="stat"><strong>3 or 6</strong><span>Timing loops</span></div><div class="stat"><strong>Zero</strong><span>Event fees<br>Per-rider track fees<br>Credits or tokens</span></div></div></div></section>
-<section class="section" id="features"><div class="wrap"><div class="heading"><h2>Make every practice <span class="accent">count.</span></h2><p>More value from your track's timing equipment, with less work for your volunteers.</p></div><div class="benefits">
-<article class="card"><div class="symbol" aria-hidden="true">24h</div><h3>Give volunteers a break</h3><p>Automatic registration and 24/7 timing. No Race Manager or calendar to manage. Zero volunteer work to operate timing.</p></article>
-<article class="card"><div class="symbol" aria-hidden="true">↗</div><h3>Drive rider retention</h3><p>A digital coach that rewards riders. Personal bests, awards and streaks give riders the motivation and feedback to keep coming back.</p></article>
-<article class="card"><div class="symbol" aria-hidden="true">+</div><h3>Make the most of your equipment</h3><p>Use your existing MYLAPS hardware and computer. Run alongside Sqorz to test it out. No new hardware needed if your current setup is compatible.</p></article>
-<article class="card"><div class="symbol" aria-hidden="true">▯</div><h3>Show parents the progress</h3><p>Families can see their latest two runs on their phones for free while riding at the track.</p></article>
-<article class="card"><div class="symbol" aria-hidden="true">◷</div><h3>Transform your practices</h3><p>Live trackside results with motivational fire, split times, streaks, awards and trends make ordinary practice a meaningful, motivational training session.</p></article>
-<article class="card"><div class="symbol" aria-hidden="true">$</div><h3>Timing costs slashed</h3><p>One flat annual track fee. No rider fees charged to the track, no event fees, no credits or tokens — and it runs 24/7.</p></article>
-</div></div></section>
-<section class="section altbg" id="digital-coach"><div class="wrap split"><div><div class="eyebrow">Your track's digital coach</div><h2>Progress is worth celebrating.</h2><p class="story">A novice finishes sixth but beats their best gate start. The trackside monitor celebrates that improvement.</p><p>Every rider can earn recognition at official practices and races, whether or not their family buys a subscription. Give riders more reasons to practice, improve and stay connected with your track.</p><ul class="checks"><li>Personal records and section-by-section feedback</li><li>Awards and streaks that reward progress</li><li>Optional historical analytics with Rider Premium</li><li>Live training tools for coaches on Premium tracks</li></ul></div><figure class="shot feature"><img class="screenshot" src="trackside-preview.png" alt="Progression BMX trackside results screen"><figcaption>Progression BMX trackside monitor.</figcaption><p><strong class="accent">Celebrate more than the finish line.</strong> Let every rider see how their hard work is paying off.</p></figure></div></section>
-<section class="section" id="equipment"><div class="wrap"><div class="heading"><h2>Timing equipment &amp; <span class="accent">configurations.</span></h2><p>Choose the configuration that fits your existing equipment and training goals.</p></div><div class="config"><article class="card"><strong>STANDARD • 3 LOOPS / 1 DECODER</strong><h3>Start with automatic timing</h3><p>Core timing and available splits, automatic rider registration, live results and rider recognition. Loop placement depends on your track's layout.</p><p><a href="timing-map-3-loop.svg" target="_blank" rel="noopener">View 3-loop track timing map ↗</a></p></article><article class="card"><strong>PREMIUM • 6 LOOPS / 2 DECODERS</strong><h3>Unlock detailed section analysis</h3><p>Measure progress across the full track, including rhythm section splits and advanced coaching tools. Premium also supports three-loop tracks.</p></article></div><figure class="map"><a href="timing-map.png" target="_blank" rel="noopener"><img src="timing-map.png" alt="Official six-loop timing map: 30-foot, first straight, second straight, rhythm start, rhythm end and finish; timing starts at gate or 30-foot loop." loading="lazy"></a><figcaption>Official six-loop timing diagram. <a href="how-it-works.html">Explore timing with and without a gate start →</a></figcaption></figure><div class="compat"><strong class="accent">✓</strong><p><strong>Already running Sqorz?</strong> Progression BMX can run alongside your existing system, so you can test it without replacing your race management workflow.</p></div></div></section>
-<section class="section altbg" id="demos"><div class="wrap"><div class="heading"><h2>See it in action.</h2><p>Explore the existing Progression BMX tools and see what they could bring to your track.</p></div><div class="demos"><article class="demo"><figure><img src="trackside-preview.png" alt="Progression BMX trackside monitor" loading="lazy"></figure><div class="body"><h3>Trackside Monitor</h3><p>Instant results and progress feedback during official events.</p><a href="https://monitor.progressionbmx.com/" target="_blank" rel="noopener">Open monitor demo ↗</a></div></article><article class="demo"><figure><img src="coach-preview.png" alt="Progression BMX Coach Mode" loading="lazy"></figure><div class="body"><h3>Coach Mode</h3><p>Live rider breakdowns, training groups and performance feedback.</p><a href="https://coach.progressionbmx.com/" target="_blank" rel="noopener">Open coaching demo ↗</a></div></article><article class="demo"><figure><img class="badge-img" src="moses-lake-bmx-badge.png" alt="Moses Lake BMX badge" loading="lazy"></figure><div class="body"><h3>Rider Results</h3><p>Visit the current Moses Lake BMX rider lookup and results experience.</p><a href="/MLBMX.html">Find your times →</a></div></article></div><p class="fine">Monitor and coaching demos depend on the track server being available. If unavailable, <a href="#contact">request a walkthrough</a>.</p></div></section>
-<section class="section" id="pricing"><div class="wrap"><div class="heading"><div><div class="eyebrow">Annual track licensing</div><h2>Simple plans. Unlimited riding.</h2></div><p>No per-event fees or track tokens from Progression BMX. Founding track rates are available to the first five tracks.</p></div><div class="price-head"><article class="plan"><h3>Standard</h3><div class="price">$799 <small>/ year</small></div><p class="intro">$499/year founding rate</p><p>3 timing loops · 1 decoder</p><p style="margin-top:10px"><a href="timing-map-3-loop.svg" target="_blank" rel="noopener">View 3-loop track map ↗</a></p></article><article class="plan premium"><h3>Premium</h3><div class="price">$999 <small>/ year</small></div><p class="intro">$699/year founding rate</p><p>Up to 6 timing loops · 2 decoders</p></article></div><div class="matrix"><table><thead><tr><th scope="col">Track features</th><th scope="col">Standard</th><th scope="col">Premium</th></tr></thead><tbody>
-<tr><td>Unlimited riders, practices and races</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>24/7 timing and automatic registration</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>Live results, awards and streaks</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>Online rider results and split times</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>Software updates and remote support</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>Coaching interface, training groups and waves</td><td>—</td><td class="yes">✓</td></tr><tr><td>Six-loop analysis including rhythm splits</td><td>—</td><td class="yes">✓</td></tr></tbody></table></div><p class="fine"><strong>Founding tracks:</strong> The first five tracks receive the annual introductory rate for years 1 and 2, with initial remote setup included. Regular rates apply after year two. Six-loop tracks require Premium; three-loop tracks may choose Premium for coaching.</p><p class="fine"><strong>Software only:</strong> MYLAPS decoders, timing loops, trackside monitors and internet service are not included. Riders need a compatible transponder and active MYLAPS subscription. Optional Rider Premium unlocks all runs, daily charts and performance history.</p><div class="actions" style="margin-top:22px"><a class="btn" href="#contact">Discuss your track →</a><button class="btn alt printbtn" type="button" onclick="window.print()">Print / Save Track Plans</button></div></div></section>
-<section class="section altbg" id="faq"><div class="wrap"><div class="heading"><h2>Frequently asked questions.</h2></div><div class="faq">
-<details><summary>Can we use our existing MYLAPS equipment?</summary><p>Progression BMX is designed to use compatible MYLAPS decoders, timing loops and transponders.</p></details>
-<details><summary>Can it run alongside Sqorz?</summary><p>Yes. Progression BMX can run alongside Sqorz, letting you evaluate training timing without replacing your existing race management workflow.</p></details>
-<details><summary>Does a volunteer have to operate it?</summary><p>No operator is needed to register or record routine timing passes once the system is configured and running. Normal track safety and supervision remain your responsibility.</p></details>
-<details><summary>Can riders train outside scheduled practices?</summary><p>Timing can operate 24/7, subject to track access rules and system availability. Trackside monitors are intended for official events, but riders can view their timing results on their phones through the Progression BMX website during off-hours.</p></details>
-<details><summary>What is the difference between 3 and 6 loops?</summary><p>Three loops support core timing. Six loops support advanced analysis, including rhythm splits and additional segment feedback. Premium is required for six loops.</p></details>
-<details><summary>Do riders need to buy a subscription?</summary><p>Families can view their latest two runs for free while at the track. Optional Rider Premium adds all runs, charts and history. A compatible MYLAPS ProChip transponder, as used at USA BMX events, and an active MYLAPS subscription are required.</p></details>
-<details><summary>What if the internet goes down?</summary><p>The track computer is designed to capture timing locally. Internet is needed for remote access and cloud updates; recorded local data can be uploaded once connectivity returns.</p></details>
-<details><summary>What equipment is required?</summary><p>A compatible MYLAPS decoder and loops, a track computer and network connection. We'll assess your existing hardware and discuss monitor requirements.</p></details>
-<details><summary>How difficult is installation?</summary><p>Installation is extremely easy. Install the software and set up a second drive for the database. We will help you configure your timing loops and decoder through remote setup.</p></details>
-<details><summary>Can it be used for scoring races?</summary><p>No. Progression BMX is about growing riders through training and everyday riding and is not intended for event management.</p></details></div></div></section>
-<section class="section contact" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow">Become a founding track</div><h2>Let's build better BMX together.</h2><p>Tell us a little about your track and timing equipment. We'll arrange a walkthrough and discuss the best configuration for your riders.</p><p><strong>Jeff Niehenke</strong><br><a href="mailto:info@progressionbmx.com">info@progressionbmx.com</a></p></div><form id="inquiry"><div class="fields"><div class="field"><label for="track">Track name *</label><input id="track" name="track" autocomplete="organization" required></div><div class="field"><label for="location">City / state *</label><input id="location" name="location" required></div><div class="field"><label for="operator">Track operator *</label><input id="operator" name="operator" autocomplete="name" required></div><div class="field"><label for="email">Email *</label><input id="email" type="email" name="email" autocomplete="email" required></div><div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div><div class="field"><label for="equipment-type">Current timing equipment</label><select id="equipment-type" name="equipment"><option>Not sure</option><option>No existing timing system</option><option>MYLAPS — 1 decoder</option><option>MYLAPS — 2 or more decoders</option><option>Other system</option></select></div><div class="field full"><label for="message">Anything else?</label><textarea id="message" name="message" placeholder="Training goals, existing loops, or questions"></textarea></div></div><div class="form-actions"><button class="btn" type="submit">Prepare demo request →</button><button class="btn alt" type="button" id="copy">Copy inquiry</button></div><p class="form-note">Prepare a pre-filled email in your email app or copy your inquiry. Nothing is sent automatically.</p><p class="status" id="form-status" role="status"></p></form></div></section>
-<div class="wrap" style="padding:36px 0"><a class="hero-visual" style="display:block;max-width:720px;margin:auto" href="#contact"><img src="progression-bmx-banner-TO.png" alt="Same chips. More insights. Bring advanced timing and rider analytics to your home track. Contact Progression BMX." loading="lazy"></a></div></main><footer><div class="wrap footer"><a href="index.html"><img src="wide%20logo%20.png" alt="Progression BMX home"></a><a href="/MLBMX.html">Rider Results</a><a href="mailto:info@progressionbmx.com">info@progressionbmx.com</a></div></footer>
-<script>
-const form=document.getElementById('inquiry'), status=document.getElementById('form-status');
-function inquiry(){const d=new FormData(form);return ['Hi Progression BMX,','', 'I would like to request a demo for our track.','', 'Track: '+d.get('track'),'Location: '+d.get('location'),'Track operator: '+d.get('operator'),'Email: '+d.get('email'),'Phone: '+(d.get('phone')||'Not provided'),'Equipment: '+d.get('equipment'),'Message: '+(d.get('message')||'None'),'','Thank you!'].join('\n')}
-form.addEventListener('submit',e=>{e.preventDefault();const link='mailto:info@progressionbmx.com?subject='+encodeURIComponent('Progression BMX track demo request')+'&body='+encodeURIComponent(inquiry());status.textContent='Email prepared. Review and send it from your email app.';location.href=link});
-document.getElementById('copy').addEventListener('click',async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(inquiry());status.textContent='Inquiry copied. Paste it into an email to info@progressionbmx.com.'}catch{status.textContent='Clipboard unavailable. Please use Prepare demo request or email us directly.'}});
-if(location.protocol==='file:'){for(const el of document.querySelectorAll('a[href="/MLBMX.html"]'))el.href='https://www.progressionbmx.com/MLBMX.html'}
-</script></body></html>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Progression BMX home">
+        <img src="wide%20logo%20.png" alt="Progression BMX Timing" width="1185" height="488">
+      </a>
+      <nav aria-label="Track operator page">
+        <a href="#equipment">Equipment</a>
+        <a href="#pricing">Plans</a>
+        <a href="#features">Operation</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap intro" id="home">
+      <h1>BMX timing for track operators</h1>
+      <ul class="opening-points">
+        <li>Use compatible MYLAPS equipment for automatic timing and rider registration.</li>
+        <li>Record practice laps 24/7, within your track’s access rules.</li>
+        <li>Show riders their split times and personal bests as they ride.</li>
+        <li>Run training timing alongside Sqorz without changing your race workflow.</li>
+        <li>Cover unlimited riders, practices and races with one annual track license.</li>
+      </ul>
+    </div>
+
+    <section class="section" id="equipment">
+      <div class="wrap">
+        <h2>Equipment and loop layouts</h2>
+        <p>Tracks need a compatible MYLAPS decoder and timing loops, a track computer, and a network connection. Riders need a compatible MYLAPS ProChip transponder and an active MYLAPS subscription.</p>
+        <div class="loop-layouts">
+          <figure>
+            <figcaption><h3>3 loops · 1 decoder</h3><p>Core timing and available splits. Loop placement depends on the track layout.</p></figcaption>
+            <a class="map-link" href="timing-map-3-loop.svg" target="_blank" rel="noopener">
+              <img src="timing-map-3-loop.svg" alt="" width="2400" height="1685">
+              <span>Open 3-loop map (new tab)</span>
+            </a>
+          </figure>
+          <figure>
+            <figcaption><h3>6 loops · 2 decoders</h3><p>Additional section timing, including rhythm splits.</p></figcaption>
+            <a class="map-link" href="timing-map.png" target="_blank" rel="noopener">
+              <img src="timing-map.png" alt="" width="1485" height="1059">
+              <span>Open 6-loop map (new tab)</span>
+            </a>
+          </figure>
+        </div>
+        <p><a href="how-it-works.html">How timing works with and without a gate start</a></p>
+        <p>Progression BMX provides training timing alongside your race management system. It does not score races. Routine timing runs independently of Race Manager and Sqorz.</p>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="wrap">
+        <h2>Track plans and annual pricing</h2>
+        <p id="plan-notes">The annual software license covers unlimited riders, practices and races. There are no per-rider or per-event fees for the track and no track credits or tokens.</p>
+        <div class="table-wrap">
+          <table aria-label="Standard and Premium track plan comparison" aria-describedby="plan-notes founding-rates">
+            <thead>
+              <tr><th scope="col">Track plan</th><th scope="col">Standard</th><th scope="col">Premium</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Annual rate</th><td>$799</td><td>$999</td></tr>
+              <tr><th scope="row">Founding rate per year</th><td>$499</td><td>$699</td></tr>
+              <tr><th scope="row">Timing layout</th><td>3 loops<br>1 decoder</td><td>3 or 6 loops<br>1 or 2 decoders</td></tr>
+              <tr><th scope="row">24/7 timing and automatic registration</th><td>Included</td><td>Included</td></tr>
+              <tr><th scope="row">Live trackside results, awards and streaks</th><td>Included</td><td>Included</td></tr>
+              <tr><th scope="row">Online rider results and available split times</th><td>Included</td><td>Included</td></tr>
+              <tr><th scope="row">Software updates and remote support</th><td>Included</td><td>Included</td></tr>
+              <tr><th scope="row">Coach Mode, training groups and waves</th><td>—</td><td>Included</td></tr>
+              <tr><th scope="row">Additional section analysis, including rhythm splits</th><td>—</td><td>With 6 loops</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="founding-rates">The first five tracks qualify for the founding rate in years 1 and 2, with initial remote setup included. Regular annual rates apply starting in year 3.</p>
+        <button class="button secondary print-button" type="button" onclick="window.print()">Print / save plan comparison</button>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <h2>Day-to-day operation</h2>
+        <div class="operation" id="demos">
+          <figure class="monitor">
+            <img src="trackside-preview.png" alt="Simulated trackside monitor showing start-hill, first-straight, rhythm and full-lap times, with changes from previous runs and personal bests." width="633" height="1077" loading="lazy">
+            <figcaption>Trackside monitor example using simulated runs.</figcaption>
+          </figure>
+          <div class="tool-list">
+            <div id="digital-coach">
+              <h3>Trackside Monitor</h3>
+              <p>Show live times, splits, personal bests, awards and streaks during official practices and races.</p>
+              <a href="https://monitor.progressionbmx.com/" target="_blank" rel="noopener">Open Trackside Monitor (new tab)</a>
+            </div>
+            <div>
+              <h3>Coach Mode</h3>
+              <p>Review rider performance live and organize training groups and waves on Premium tracks.</p>
+              <a href="https://coach.progressionbmx.com/" target="_blank" rel="noopener">Open Coach Mode (new tab)</a>
+            </div>
+            <div>
+              <h3>Online rider results</h3>
+              <p>Families can view their latest two runs for free while at the track. Optional Rider Premium adds all runs, daily charts and performance history.</p>
+              <a href="/MLBMX.html">View Moses Lake BMX rider results</a>
+            </div>
+            <p class="note">Monitor and Coach Mode demos depend on track server availability.</p>
+          </div>
+        </div>
+        <dl class="operations-notes" id="faq">
+          <div><dt>Off-hours timing</dt><dd>Timing can operate 24/7, subject to track access rules and system availability. Riders can check their results on their phones.</dd></div>
+          <div><dt>Volunteer involvement</dt><dd>Once configured, the system registers riders and records routine passes automatically. Track safety and supervision follow your normal procedures.</dd></div>
+          <div><dt>Internet outages</dt><dd>The track computer captures timing locally. Remote access and cloud updates require internet service. Recorded data can upload when the connection returns.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="wrap contact-layout">
+        <div>
+          <h2>Setup and contact</h2>
+          <p>The track supplies the MYLAPS hardware, track computer, a second drive for the database, internet service and any trackside monitors.</p>
+          <p>We can review your equipment and help configure the loops and decoders remotely.</p>
+          <p><strong>Jeff Niehenke</strong><br><a href="mailto:info@progressionbmx.com">info@progressionbmx.com</a></p>
+        </div>
+        <form id="inquiry">
+          <div class="fields">
+            <label>Track name <input name="track" autocomplete="organization" required></label>
+            <label>City / state <input name="location" required></label>
+            <label>Track operator <input name="operator" autocomplete="name" required></label>
+            <label>Email <input type="email" name="email" autocomplete="email" required></label>
+            <label>Phone (optional) <input type="tel" name="phone" autocomplete="tel"></label>
+            <label>Current timing equipment
+              <select name="equipment">
+                <option>Not sure</option>
+                <option>No existing timing system</option>
+                <option>MYLAPS — 1 decoder</option>
+                <option>MYLAPS — 2 or more decoders</option>
+                <option>Other system</option>
+              </select>
+            </label>
+            <label class="full-width">Setup details or questions (optional)
+              <textarea name="message" rows="4"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="button" type="submit">Discuss your setup by email</button>
+            <button class="button secondary" type="button" id="copy">Copy inquiry</button>
+          </div>
+          <p class="note" id="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap site-footer">
+    <a href="index.html">Progression BMX home</a>
+    <a href="/MLBMX.html">Rider results</a>
+  </footer>
+  <script>
+    const form = document.getElementById('inquiry');
+    const formStatus = document.getElementById('form-status');
+
+    function inquiry() {
+      const data = new FormData(form);
+      return [
+        'Hi Progression BMX,',
+        '',
+        'I would like to discuss timing for our track.',
+        '',
+        'Track: ' + data.get('track'),
+        'Location: ' + data.get('location'),
+        'Track operator: ' + data.get('operator'),
+        'Email: ' + data.get('email'),
+        'Phone: ' + (data.get('phone') || 'Not provided'),
+        'Equipment: ' + data.get('equipment'),
+        'Setup details or questions: ' + (data.get('message') || 'None'),
+        '',
+        'Thank you!'
+      ].join('\n');
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const subject = encodeURIComponent('Progression BMX track timing inquiry');
+      formStatus.textContent = 'Review and send the draft in your email app.';
+      location.href = 'mailto:info@progressionbmx.com?subject=' + subject + '&body=' + encodeURIComponent(inquiry());
+    });
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      if (!form.reportValidity()) return;
+      try {
+        await navigator.clipboard.writeText(inquiry());
+        formStatus.textContent = 'Inquiry copied. Paste it into an email to info@progressionbmx.com.';
+      } catch {
+        formStatus.textContent = 'Clipboard unavailable. Open your email app using the form or email info@progressionbmx.com directly.';
+      }
+    });
+
+    if (location.protocol === 'file:') {
+      for (const link of document.querySelectorAll('a[href="/MLBMX.html"]')) {
+        link.href = 'https://www.progressionbmx.com/MLBMX.html';
+      }
+    }
+  </script>
+</body>
+</html>
