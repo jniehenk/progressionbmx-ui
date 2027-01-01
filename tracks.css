@@ -58,6 +58,14 @@ nav a, .site-footer a { color: var(--text); }
 .loop-layouts figure { display: flex; flex-direction: column; gap: .75rem; }
 .loop-layouts figcaption p { margin-top: .3rem; }
 .loop-layouts h3 { color: var(--text); }
+.loop-exclusive {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--link);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.15;
+  font-weight: 800;
+}
 .map-link { margin-top: auto; display: grid; gap: .5rem; }
 .map-link img {
   width: 100%;
