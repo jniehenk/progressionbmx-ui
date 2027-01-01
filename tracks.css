@@ -42,8 +42,19 @@ p { max-width: 76ch; }
 nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
 nav a, .site-footer a { color: var(--text); }
 .intro { padding-block: 2.75rem 1.75rem; }
-.opening-points { padding-inline-start: 1.35rem; margin: 1rem 0 0; }
-.opening-points li + li { margin-top: .35rem; }
+.opening-points { display: grid; gap: .55rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+.opening-points li { display: grid; grid-template-columns: 2rem 1fr; align-items: start; gap: .65rem; }
+.opening-points li > span:last-child { padding-top: .2rem; }
+.point-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--panel);
+  font: 1.05rem/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+}
 .section { border-top: 1px solid var(--line); padding-block: 2.5rem; }
 
 .loop-layouts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-block: 1.4rem; }
